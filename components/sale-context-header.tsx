@@ -51,7 +51,10 @@ export function SaleContextHeader({
           </span>
         </div>
 
-        <nav className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/60 p-1">
+        <nav
+          aria-label="Sale tools"
+          className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/60 p-1"
+        >
           {VIEWS.map((view) => {
             const isActive = active === view.key;
             return (
@@ -60,7 +63,7 @@ export function SaleContextHeader({
                 href={`/sales/${sale.id}/${view.path}`}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex min-h-10 items-center justify-center gap-1.5 rounded-md text-sm font-bold transition-colors",
+                  "focus-ring flex min-h-10 items-center justify-center gap-1.5 rounded-md text-sm font-bold transition-colors",
                   isActive
                     ? "bg-card text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"

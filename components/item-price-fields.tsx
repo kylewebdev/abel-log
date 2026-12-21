@@ -43,6 +43,7 @@ export function ItemPriceFields({
           value={quantity}
           onChange={(event) => onChange({ quantity: event.target.value })}
           required={required}
+          aria-invalid={parsedQuantity === null || undefined}
           className={batch ? "max-w-32 font-semibold" : "h-14 max-w-32 text-lg font-semibold"}
         />
       </div>
@@ -65,9 +66,13 @@ export function ItemPriceFields({
             className={batch ? "price pl-7 font-bold" : "price h-14 pl-8 text-xl font-bold"}
             autoComplete="off"
             required={required}
+            aria-invalid={(price.trim() !== "" && priceCents === null) || undefined}
+            aria-describedby={`${priceId}-help`}
           />
         </div>
-        <p className="text-xs text-muted-foreground">Enter the price for one item or bundle.</p>
+        <p id={`${priceId}-help`} className="text-xs text-muted-foreground">
+          Enter the price for one item or bundle.
+        </p>
       </div>
       <div className="text-sm font-semibold">
         Total sold price:{" "}

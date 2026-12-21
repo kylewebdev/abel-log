@@ -26,6 +26,7 @@ const config: Config = {
         "accent-foreground": "var(--accent-foreground)",
         destructive: "var(--destructive)",
         "destructive-foreground": "var(--destructive-foreground)",
+        placeholder: "var(--placeholder)",
         border: "var(--border)",
         input: "var(--input)",
         ring: "var(--ring)",

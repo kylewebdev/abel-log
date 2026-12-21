@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Archive,
@@ -22,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { centsToDollars, saleDateRange, saleTitle } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { archiveEstateSaleAction } from "@/lib/actions";
+import { ErrorMessage } from "@/components/error-message";
 import {
   INCLUDE_ARCHIVED_SALES_PARAM,
   shouldIncludeArchivedSales
@@ -189,7 +191,7 @@ function SaleCard({
     >
       <Link
         href={`/sales/${sale.id}`}
-        className="absolute inset-0 z-0"
+        className="absolute inset-0 z-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         aria-label={`View ${saleTitle(sale)}`}
       />
 
@@ -208,7 +210,12 @@ function SaleCard({
                 name="includeArchived"
                 value={includeArchived ? "true" : "false"}
               />
-              <Button type="submit" size="sm" variant="ghost">
+              <Button
+                type="submit"
+                size="sm"
+                variant="ghost"
+                aria-label={`${isArchived ? "Restore" : "Archive"} ${saleTitle(sale)}`}
+              >
                 {isArchived ? (
                   <>
                     <RotateCcw aria-hidden="true" />
@@ -257,35 +264,50 @@ function SaleCard({
       >
         {isEnded ? (
           <Button asChild size="lg" variant="accent" className="col-span-2">
-            <Link href={`/sales/${sale.id}/report`}>
+            <Link
+              href={`/sales/${sale.id}/report`}
+              aria-label={`Report for ${saleTitle(sale)}`}
+            >
               <FileBarChart2 aria-hidden="true" />
               Report
             </Link>
           </Button>
         ) : (
           <Button asChild size="lg" variant="accent" className="col-span-2">
-            <Link href={`/sales/${sale.id}/quick-entry`}>
+            <Link
+              href={`/sales/${sale.id}/quick-entry`}
+              aria-label={`Add items to ${saleTitle(sale)}`}
+            >
               <NotebookPen aria-hidden="true" />
               Add items
             </Link>
           </Button>
         )}
         <Button asChild variant="outline">
-          <Link href={`/sales/${sale.id}/batch`}>
+          <Link
+            href={`/sales/${sale.id}/batch`}
+            aria-label={`Batch entry for ${saleTitle(sale)}`}
+          >
             <Rows3 aria-hidden="true" />
             Batch
           </Link>
         </Button>
         {isEnded ? (
           <Button asChild variant="outline">
-            <Link href={`/sales/${sale.id}/quick-entry`}>
+            <Link
+              href={`/sales/${sale.id}/quick-entry`}
+              aria-label={`Add items to ${saleTitle(sale)}`}
+            >
               <NotebookPen aria-hidden="true" />
               Add items
             </Link>
           </Button>
         ) : (
           <Button asChild variant="outline">
-            <Link href={`/sales/${sale.id}/report`}>
+            <Link
+              href={`/sales/${sale.id}/report`}
+              aria-label={`Report for ${saleTitle(sale)}`}
+            >
               <FileBarChart2 aria-hidden="true" />
               Report
             </Link>
@@ -321,6 +343,8 @@ function SaleGrid({
     </div>
   );
 }
+
+export const metadata: Metadata = { title: "Sales" };
 
 export default async function SalesPage({
   searchParams
@@ -358,9 +382,9 @@ export default async function SalesPage({
       <StatusMessage params={params} />
 
       {params.error === "permission" ? (
-        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+        <ErrorMessage>
           That sale is assigned to another team.
-        </div>
+        </ErrorMessage>
       ) : null}
 
       <div className="mb-5 flex items-end justify-between gap-3">

@@ -20,7 +20,8 @@
     --secondary-foreground: oklch(30% 0.06 162deg);
     --muted: oklch(92.5% 0.013 84deg);
     --muted-foreground: oklch(45% 0.02 260deg);
-    --accent: oklch(58.5% 0.196 33deg);
+    --placeholder: oklch(55% 0.02 260deg);
+    --accent: oklch(57.4% 0.196 33deg);
     --accent-foreground: oklch(99% 0.01 80deg);
     --destructive: oklch(54% 0.2 26deg);
     --destructive-foreground: oklch(99% 0.006 86deg);
@@ -47,6 +48,14 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* Keep keyboard focus clear of the sticky header and action bar. Limited to
+     mouse/keyboard devices so phone scrolling is unchanged. */
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      scroll-padding-block: 9rem 10rem;
+    }
   }
 
   body {
@@ -128,6 +137,16 @@
 
   .pt-safe {
     padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

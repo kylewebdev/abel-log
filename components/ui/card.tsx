@@ -25,7 +25,7 @@ function CardTitle({
   ...props
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3
+    <h2
       className={cn("text-lg font-bold leading-tight tracking-tight", className)}
       {...props}
     />

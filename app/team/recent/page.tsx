@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Archive, Edit3, RotateCcw, Trash2 } from "lucide-react";
 import { Role } from "@prisma/client";
@@ -15,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ReportGroupBadge } from "@/components/report-group-badge";
+
+export const metadata: Metadata = { title: "Recent entries" };
 
 export default async function TeamRecentPage() {
   const user = await requireUser();
@@ -65,8 +68,8 @@ export default async function TeamRecentPage() {
             return (
               <li
                 key={item.id}
-                className={`rounded-md border border-border bg-card p-3 shadow-sm ${
-                  item.isArchived ? "opacity-60" : ""
+                className={`rounded-md border border-border p-3 shadow-sm ${
+                  item.isArchived ? "text-muted-foreground" : "bg-card"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -76,7 +79,9 @@ export default async function TeamRecentPage() {
                     </div>
                     <Link
                       href={`/sales/${item.estateSaleId}`}
-                      className="mt-0.5 block truncate text-xs font-semibold text-accent hover:underline"
+                      className={`focus-ring mt-0.5 block truncate rounded-sm text-xs font-semibold hover:underline ${
+                        item.isArchived ? "" : "text-accent"
+                      }`}
                     >
                       {saleTitle(item.estateSale)}
                     </Link>
@@ -101,7 +106,10 @@ export default async function TeamRecentPage() {
                     <div className="ml-auto flex items-center gap-1.5">
                       {canEdit ? (
                         <Button asChild variant="outline" size="sm">
-                          <Link href={`/items/${item.id}/edit?next=/team/recent`}>
+                          <Link
+                            href={`/items/${item.id}/edit?next=/team/recent`}
+                            aria-label={`Edit ${itemLabel(item)}`}
+                          >
                             <Edit3 aria-hidden="true" />
                             Edit
                           </Link>
@@ -111,7 +119,12 @@ export default async function TeamRecentPage() {
                         <form action={archiveSoldItemAction}>
                           <input type="hidden" name="itemId" value={item.id} />
                           <input type="hidden" name="next" value="/team/recent" />
-                          <Button type="submit" variant="ghost" size="sm">
+                          <Button
+                            type="submit"
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Archive ${itemLabel(item)}`}
+                          >
                             <Archive aria-hidden="true" />
                             Archive
                           </Button>
@@ -120,7 +133,12 @@ export default async function TeamRecentPage() {
                         <form action={restoreSoldItemAction}>
                           <input type="hidden" name="itemId" value={item.id} />
                           <input type="hidden" name="next" value="/team/recent" />
-                          <Button type="submit" variant="ghost" size="sm">
+                          <Button
+                            type="submit"
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Restore ${itemLabel(item)}`}
+                          >
                             <RotateCcw aria-hidden="true" />
                             Restore
                           </Button>
@@ -135,6 +153,7 @@ export default async function TeamRecentPage() {
                             variant="ghost"
                             size="sm"
                             className="text-destructive hover:text-destructive"
+                            aria-label={`Delete ${itemLabel(item)}`}
                             confirmMessage={`Permanently delete "${itemLabel(item)}"? This cannot be undone.`}
                           >
                             <Trash2 aria-hidden="true" />

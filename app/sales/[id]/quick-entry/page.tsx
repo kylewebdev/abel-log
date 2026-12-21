@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Plus, History } from "lucide-react";
@@ -5,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { canAccessSale } from "@/lib/permissions";
 import { createSoldItemAction } from "@/lib/actions";
-import { centsToDollars, itemLabel, itemTotalCents } from "@/lib/format";
+import { centsToDollars, itemLabel, itemTotalCents, saleTitle } from "@/lib/format";
 import { AppShell } from "@/components/app-shell";
 import { SaleContextHeader } from "@/components/sale-context-header";
 import { StatusMessage } from "@/components/status-message";
@@ -15,7 +16,10 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { SingleItemPriceFields } from "@/components/item-price-fields";
 import { Input } from "@/components/ui/input";
+import { ErrorMessage } from "@/components/error-message";
 import { Label } from "@/components/ui/label";
+
+export const metadata: Metadata = { title: "Quick entry" };
 
 export default async function QuickEntryPage({
   params,
@@ -66,23 +70,24 @@ export default async function QuickEntryPage({
 
   return (
     <AppShell user={user} focus>
+      <h1 className="sr-only">Add sold items to {saleTitle(sale)}</h1>
       <SaleContextHeader sale={sale} active="quick" />
       <StatusMessage params={paramsValue} />
 
       {paramsValue.error === "missing" ? (
-        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+        <ErrorMessage>
           Add a description and a final sold price.
-        </div>
+        </ErrorMessage>
       ) : null}
       {paramsValue.error === "group" ? (
-        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+        <ErrorMessage>
           Choose an active report group before saving this item.
-        </div>
+        </ErrorMessage>
       ) : null}
       {paramsValue.error === "quantity" ? (
-        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+        <ErrorMessage>
           Quantity must be a whole number of at least 1.
-        </div>
+        </ErrorMessage>
       ) : null}
 
       <form action={createSoldItemAction}>
@@ -138,11 +143,14 @@ export default async function QuickEntryPage({
         </div>
       </form>
 
-      <section className="mt-6">
-        <div className="mb-2 flex items-center gap-2 text-sm font-bold text-muted-foreground">
+      <section className="mt-6" aria-labelledby="recently-logged-heading">
+        <h2
+          id="recently-logged-heading"
+          className="mb-2 flex items-center gap-2 font-sans text-sm font-bold tracking-normal text-muted-foreground"
+        >
           <History className="size-4" aria-hidden="true" />
           Recently logged
-        </div>
+        </h2>
         {recentItems.length === 0 ? (
           <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
             Nothing logged yet. Your saved items will appear here.

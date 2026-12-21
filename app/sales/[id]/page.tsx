@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -53,6 +54,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ReportGroupBadge } from "@/components/report-group-badge";
 import { REPORT_GROUP_COLORS } from "@/lib/report-groups";
+import { ErrorMessage } from "@/components/error-message";
 import { cn } from "@/lib/utils";
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -65,6 +67,8 @@ function Stat({ label, value }: { label: string; value: number }) {
     </div>
   );
 }
+
+export const metadata: Metadata = { title: "Sale details" };
 
 export default async function SaleDetailPage({
   params,
@@ -162,14 +166,14 @@ export default async function SaleDetailPage({
       <StatusMessage params={paramsValue} />
 
       {paramsValue.error === "permission" ? (
-        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+        <ErrorMessage>
           Teams can edit, archive, or delete only their own entries on sales currently assigned to their team.
-        </div>
+        </ErrorMessage>
       ) : null}
       {paramsValue.error === "group" || paramsValue.error === "groupName" ? (
-        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+        <ErrorMessage>
           Choose a valid color and keep the report group name under 40 characters.
-        </div>
+        </ErrorMessage>
       ) : null}
 
       {/* Primary actions — the reason a team opens this screen. */}
@@ -354,12 +358,15 @@ export default async function SaleDetailPage({
                         key={group.id}
                         className={cn(
                           "rounded-lg border border-border bg-muted/25 p-3",
-                          !group.isActive && "opacity-65"
+                          !group.isActive && "bg-background"
                         )}
                       >
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <ReportGroupBadge group={group} />
+                            <ReportGroupBadge
+                              group={group}
+                              className={group.isActive ? undefined : "opacity-65"}
+                            />
                             {!group.isActive ? (
                               <Badge variant="muted">Paused</Badge>
                             ) : null}
@@ -386,7 +393,11 @@ export default async function SaleDetailPage({
                               required
                               className="min-w-0"
                             />
-                            <Button type="submit" variant="outline">
+                            <Button
+                              type="submit"
+                              variant="outline"
+                              aria-label={`Save name for ${group.name}`}
+                            >
                               Save name
                             </Button>
                           </form>
@@ -400,6 +411,7 @@ export default async function SaleDetailPage({
                               type="submit"
                               variant={group.isActive ? "ghost" : "secondary"}
                               className="w-full sm:w-auto"
+                              aria-label={`${group.isActive ? "Pause" : "Reactivate"} ${group.name}`}
                             >
                               {group.isActive ? (
                                 <>
@@ -552,8 +564,8 @@ export default async function SaleDetailPage({
                     return (
                       <li
                         key={item.id}
-                        className={`rounded-md border border-border bg-card p-3 shadow-sm ${
-                          item.isArchived ? "opacity-60" : ""
+                        className={`rounded-md border border-border p-3 shadow-sm ${
+                          item.isArchived ? "text-muted-foreground" : "bg-card"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
@@ -586,7 +598,10 @@ export default async function SaleDetailPage({
                             <div className="ml-auto flex items-center gap-1.5">
                               {canEditActive ? (
                                 <Button asChild variant="outline" size="sm">
-                                  <Link href={`/items/${item.id}/edit`}>
+                                  <Link
+                                    href={`/items/${item.id}/edit`}
+                                    aria-label={`Edit ${itemLabel(item)}`}
+                                  >
                                     <Edit3 aria-hidden="true" />
                                     Edit
                                   </Link>
@@ -604,7 +619,12 @@ export default async function SaleDetailPage({
                                     name="next"
                                     value={`/sales/${sale.id}`}
                                   />
-                                  <Button type="submit" variant="ghost" size="sm">
+                                  <Button
+                                    type="submit"
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label={`Archive ${itemLabel(item)}`}
+                                  >
                                     <Archive aria-hidden="true" />
                                     Archive
                                   </Button>
@@ -622,7 +642,12 @@ export default async function SaleDetailPage({
                                     name="next"
                                     value={`/sales/${sale.id}`}
                                   />
-                                  <Button type="submit" variant="ghost" size="sm">
+                                  <Button
+                                    type="submit"
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label={`Restore ${itemLabel(item)}`}
+                                  >
                                     <RotateCcw aria-hidden="true" />
                                     Restore
                                   </Button>
@@ -645,6 +670,7 @@ export default async function SaleDetailPage({
                                     variant="ghost"
                                     size="sm"
                                     className="text-destructive hover:text-destructive"
+                                    aria-label={`Delete ${itemLabel(item)}`}
                                     confirmMessage={`Permanently delete "${itemLabel(item)}"? This cannot be undone.`}
                                   >
                                     <Trash2 aria-hidden="true" />

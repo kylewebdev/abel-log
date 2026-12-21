@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
@@ -14,6 +15,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ReportGroupBadge } from "@/components/report-group-badge";
 import { resolveReportGroupFilter } from "@/lib/report-groups";
 import { buildSaleReport } from "@/lib/sale-report";
+
+export const metadata: Metadata = { title: "Sale report" };
 
 export default async function SaleReportPage({
   params,
@@ -112,6 +115,7 @@ export default async function SaleReportPage({
 
   return (
     <AppShell user={user} focus>
+      <h1 className="sr-only print:hidden">Report for {saleTitle(sale)}</h1>
       <SaleContextHeader sale={sale} active="report" />
 
       {/* Client-facing letterhead — shown only in print / PDF exports. */}
@@ -179,13 +183,16 @@ export default async function SaleReportPage({
               Choose one group to produce its separate total and printable report.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Report group">
             <Button
               asChild
               size="sm"
               variant={groupFilter === "all" ? "secondary" : "outline"}
             >
-              <Link href={groupHref("all")}>All items</Link>
+              <Link
+                href={groupHref("all")}
+                aria-current={groupFilter === "all" ? "true" : undefined}
+              >All items</Link>
             </Button>
             {sale.reportGroups.map((group) => (
               <Button
@@ -196,7 +203,10 @@ export default async function SaleReportPage({
                   groupFilter === group.id ? "secondary" : "outline"
                 }
               >
-                <Link href={groupHref(String(group.id))}>
+                <Link
+                  href={groupHref(String(group.id))}
+                  aria-current={groupFilter === group.id ? "true" : undefined}
+                >
                   <ReportGroupBadge group={group} className="border-0 bg-transparent p-0" />
                 </Link>
               </Button>
@@ -206,7 +216,10 @@ export default async function SaleReportPage({
               size="sm"
               variant={groupFilter === "unassigned" ? "secondary" : "outline"}
             >
-              <Link href={groupHref("unassigned")}>Unassigned</Link>
+              <Link
+                href={groupHref("unassigned")}
+                aria-current={groupFilter === "unassigned" ? "true" : undefined}
+              >Unassigned</Link>
             </Button>
           </div>
         </div>
@@ -219,7 +232,10 @@ export default async function SaleReportPage({
             size="sm"
             variant={includeUnderThreshold ? "secondary" : "outline"}
           >
-            <Link href={toggleHref("include_under_threshold", !includeUnderThreshold)}>
+            <Link
+              href={toggleHref("include_under_threshold", !includeUnderThreshold)}
+              aria-label={`${includeUnderThreshold ? "Hide" : "Show"} items under threshold`}
+            >
               {includeUnderThreshold ? (
                 <EyeOff aria-hidden="true" />
               ) : (
@@ -266,7 +282,7 @@ export default async function SaleReportPage({
               <li
                 key={item.id}
                 className={`flex items-center justify-between gap-3 break-inside-avoid px-4 py-2.5 ${
-                  item.isArchived ? "opacity-60" : ""
+                  item.isArchived ? "text-muted-foreground" : ""
                 }`}
               >
                 <div className="min-w-0">

@@ -55,7 +55,7 @@ export function AppNav({ role }: { role: string }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition-colors",
+              "focus-ring inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition-colors",
               item.href !== "/sales" && "hidden md:inline-flex",
               active
                 ? "bg-foreground/5 text-foreground"
@@ -97,7 +97,7 @@ export function MobileTabBar({
   return (
     <nav
       className="pb-safe fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 backdrop-blur md:hidden"
-      aria-label="Primary"
+      aria-label="Bottom tabs"
     >
       <ul
         className="mx-auto grid max-w-lg"
@@ -111,7 +111,7 @@ export function MobileTabBar({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex flex-col items-center justify-center gap-1 px-1 pb-2 pt-2.5 text-[0.7rem] font-bold transition-colors",
+                  "focus-ring relative flex flex-col items-center justify-center gap-1 px-1 pb-2 pt-2.5 text-[0.7rem] font-bold transition-colors",
                   active ? "text-accent" : "text-muted-foreground"
                 )}
               >

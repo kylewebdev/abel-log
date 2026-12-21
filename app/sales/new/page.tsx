@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { MapPin, Plus } from "lucide-react";
 import { Role } from "@prisma/client";
 import { createEstateSaleAction } from "@/lib/actions";
@@ -9,7 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
+import { ErrorMessage } from "@/components/error-message";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+
+export const metadata: Metadata = { title: "New sale" };
 
 export default async function NewSalePage({
   searchParams
@@ -40,21 +44,21 @@ export default async function NewSalePage({
         </h1>
 
         {params.error === "address" ? (
-          <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+          <ErrorMessage className="mb-0 mt-4">
             An address is required to create a sale.
-          </div>
+          </ErrorMessage>
         ) : null}
         {params.error === "team" ? (
-          <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+          <ErrorMessage className="mb-0 mt-4">
             {isManager
               ? "Choose an active team to create a sale."
               : "This team account is not assigned to an active team."}
-          </div>
+          </ErrorMessage>
         ) : null}
         {params.error === "date" ? (
-          <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+          <ErrorMessage className="mb-0 mt-4">
             A valid start date is required to create a sale.
-          </div>
+          </ErrorMessage>
         ) : null}
 
         <form action={createEstateSaleAction} className="mt-5">
@@ -71,11 +75,12 @@ export default async function NewSalePage({
                 placeholder="123 Main St, Sacramento, CA"
                 autoComplete="street-address"
                 className="h-14 pl-11 text-base font-medium"
+                aria-describedby="address-help"
                 required
                 autoFocus
               />
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p id="address-help" className="text-xs text-muted-foreground">
               Status defaults to Active · report threshold defaults to $25.
             </p>
           </div>
@@ -100,7 +105,7 @@ export default async function NewSalePage({
           ) : null}
 
           <details className="mt-4 rounded-md border border-border bg-muted/30">
-            <summary className="cursor-pointer p-3.5 text-sm font-bold">
+            <summary className="focus-ring cursor-pointer rounded-md p-3.5 text-sm font-bold">
               Optional sale details
             </summary>
             <div className="grid gap-4 border-t border-border p-3.5 sm:grid-cols-2">

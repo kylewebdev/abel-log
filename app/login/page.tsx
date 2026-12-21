@@ -1,10 +1,14 @@
+import type { Metadata } from "next";
 import { ClipboardList, LogIn } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { loginAction } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ErrorMessage } from "@/components/error-message";
 import { Label } from "@/components/ui/label";
+
+export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage({
   searchParams
@@ -36,9 +40,9 @@ export default async function LoginPage({
 
         <div className="rounded-lg border border-border bg-card p-5 shadow-panel">
           {error ? (
-            <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+            <ErrorMessage id="login-error">
               Enter a valid username and password.
-            </div>
+            </ErrorMessage>
           ) : null}
 
           <form action={loginAction} className="space-y-4">
@@ -50,6 +54,8 @@ export default async function LoginPage({
                 placeholder="team-a"
                 autoComplete="username"
                 autoCapitalize="none"
+                spellCheck={false}
+                aria-describedby={error ? "login-error" : undefined}
                 required
               />
             </div>
@@ -61,6 +67,7 @@ export default async function LoginPage({
                 type="password"
                 placeholder="••••••••"
                 autoComplete="current-password"
+                aria-describedby={error ? "login-error" : undefined}
                 required
               />
             </div>

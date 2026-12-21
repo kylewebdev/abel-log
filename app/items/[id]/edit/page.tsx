@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Archive, RotateCcw, Save, Trash2 } from "lucide-react";
@@ -21,7 +22,10 @@ import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ErrorMessage } from "@/components/error-message";
 import { ReportGroupBadge } from "@/components/report-group-badge";
+
+export const metadata: Metadata = { title: "Edit item" };
 
 export default async function EditItemPage({
   params,
@@ -100,19 +104,19 @@ export default async function EditItemPage({
         </p>
 
         {paramsValue.error === "missing" ? (
-          <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+          <ErrorMessage className="mb-0 mt-4">
             Description and final sold price are required.
-          </div>
+          </ErrorMessage>
         ) : null}
         {paramsValue.error === "group" ? (
-          <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+          <ErrorMessage className="mb-0 mt-4">
             Choose a report group that belongs to this sale.
-          </div>
+          </ErrorMessage>
         ) : null}
         {paramsValue.error === "quantity" ? (
-          <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+          <ErrorMessage className="mb-0 mt-4">
             Quantity must be a whole number of at least 1.
-          </div>
+          </ErrorMessage>
         ) : null}
 
         <form id="edit-item-form" action={updateSoldItemAction} className="mt-5 space-y-4">
@@ -126,6 +130,7 @@ export default async function EditItemPage({
                 name="reportGroupId"
                 defaultValue={item.reportGroupId ? String(item.reportGroupId) : ""}
                 className="font-bold"
+                aria-describedby="report-group-help"
               >
                 <option value="">Unassigned</option>
                 {item.estateSale.reportGroups.map((group) => (
@@ -135,7 +140,7 @@ export default async function EditItemPage({
                   </option>
                 ))}
               </Select>
-              <p className="text-xs text-muted-foreground">
+              <p id="report-group-help" className="text-xs text-muted-foreground">
                 Correct the group here if this item was logged under the wrong one.
               </p>
             </div>

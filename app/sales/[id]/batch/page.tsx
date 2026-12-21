@@ -1,10 +1,14 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { canAccessSale } from "@/lib/permissions";
 import { AppShell } from "@/components/app-shell";
 import { SaleContextHeader } from "@/components/sale-context-header";
+import { ErrorMessage } from "@/components/error-message";
 import { BatchEntryForm } from "@/components/batch-entry-form";
+
+export const metadata: Metadata = { title: "Batch entry" };
 
 export default async function BatchEntryPage({
   params,
@@ -59,21 +63,21 @@ export default async function BatchEntryPage({
       </div>
 
       {paramsValue.error === "group" ? (
-        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+        <ErrorMessage>
           Choose an active report group before saving these items.
-        </div>
+        </ErrorMessage>
       ) : null}
 
       {paramsValue.error === "price" ? (
-        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+        <ErrorMessage>
           Prices must be a number, like 12.50. No items were saved.
-        </div>
+        </ErrorMessage>
       ) : null}
 
       {paramsValue.error === "quantity" ? (
-        <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-semibold text-destructive">
+        <ErrorMessage>
           Quantity must be a whole number of at least 1. No items were saved.
-        </div>
+        </ErrorMessage>
       ) : null}
 
       <BatchEntryForm saleId={sale.id} reportGroups={sale.reportGroups} />

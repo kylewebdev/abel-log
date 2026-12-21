@@ -144,7 +144,7 @@ export function BatchEntryForm({
                   variant="outline"
                   size="sm"
                   onClick={() => removeRow(row.id)}
-                  aria-label={`${rows.length === 1 ? "Clear" : "Delete"} item ${index + 1} row`}
+                  aria-label={`${rows.length === 1 ? "Clear" : "Delete"} row for item ${index + 1}`}
                   className="shrink-0 text-destructive hover:text-destructive"
                 >
                   <Trash2 aria-hidden="true" />

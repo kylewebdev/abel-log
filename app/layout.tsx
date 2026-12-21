@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Estate Sale Sold Item Log",
+  title: {
+    default: "Estate Sale Sold Item Log",
+    template: "%s - Sold Log"
+  },
   description: "A team-based sold item log for estate sale reporting.",
   appleWebApp: {
     capable: true,

@@ -26,6 +26,12 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-primary-foreground print:hidden"
+      >
+        Skip to main content
+      </a>
       <header className="pt-safe sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur-md print:hidden">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:px-6">
           <AppNav role={user.role} />
@@ -54,8 +60,10 @@ export function AppShell({
       </header>
 
       <main
+        id="main-content"
+        tabIndex={-1}
         className={cn(
-          "mx-auto w-full max-w-6xl px-4 py-5 md:px-6 md:py-7",
+          "outline-none mx-auto w-full max-w-6xl px-4 py-5 md:px-6 md:py-7",
           focus ? "pb-12" : "pb-28 md:pb-12"
         )}
       >
