@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { Role } from "@prisma/client";
 import { logoutAction } from "@/lib/actions";
@@ -37,7 +38,11 @@ export function AppShell({
           <AppNav role={user.role} />
 
           <div className="ml-auto flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5">
+            <Link
+              href="/account"
+              title="Account settings"
+              className="focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 transition-colors hover:bg-muted/70"
+            >
               <span
                 className={cn(
                   "size-2 rounded-full",
@@ -48,7 +53,8 @@ export function AppShell({
               <span className="max-w-[7rem] truncate text-xs font-bold uppercase tracking-wide">
                 {isManager ? "Management" : user.team?.name ?? user.name}
               </span>
-            </span>
+              <span className="sr-only">account settings</span>
+            </Link>
             <form action={logoutAction}>
               <Button variant="ghost" size="icon" type="submit" title="Log out">
                 <LogOut aria-hidden="true" />

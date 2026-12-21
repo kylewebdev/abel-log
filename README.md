@@ -16,6 +16,8 @@ This is a small internal business app built with Next.js App Router, TypeScript,
 - Sale-specific, color-coded report groups with a sticky per-device selection
   for quick and batch entry.
 - Team ownership permissions: teams access assigned sales and edit, archive, or delete only entries originally submitted by their team.
+- Account settings for every login: change the shared password, which signs out
+  that account's other devices.
 - Management permissions: assign teams, edit sales, restore entries, and permanently delete entries across all teams.
 - Entries can be edited, archived, restored by management, or permanently deleted.
 - Flat itemized sale report that defaults to non-archived items at or above the

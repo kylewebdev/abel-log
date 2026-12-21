@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
+import { sessionVersion } from "@/lib/session-version";
 
 /**
  * Auth.js (NextAuth v5) — username/password for a small, fixed set of internal
@@ -48,14 +49,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        return { id: String(user.id), name: user.name };
+        return {
+          id: String(user.id),
+          name: user.name,
+          sessionVersion: sessionVersion(user.passwordHash)
+        };
       }
     })
   ],
   callbacks: {
+    jwt({ token, user }) {
+      if (user) {
+        token.sessionVersion = user.sessionVersion;
+      }
+      return token;
+    },
     session({ session, token }) {
       if (token.sub) {
         session.user.id = token.sub;
+      }
+      if (typeof token.sessionVersion === "string") {
+        session.user.sessionVersion = token.sessionVersion;
       }
       return session;
     }

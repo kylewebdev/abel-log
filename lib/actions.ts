@@ -32,6 +32,8 @@ import {
   shouldIncludeArchivedSales
 } from "@/lib/sale-list";
 import { deleteEstateSaleRecords } from "@/lib/estate-sale-deletion";
+import { hashPassword, verifyPassword } from "@/lib/password";
+import { newPasswordProblem } from "@/lib/password-rules";
 import { signIn, signOut } from "@/auth";
 
 const DEFAULT_REDIRECT = "/sales";
@@ -97,6 +99,52 @@ export async function loginAction(formData: FormData) {
 
 export async function logoutAction() {
   await signOut({ redirectTo: "/login" });
+}
+
+/** Returns an error message to show, or redirects once the password changes. */
+export async function changePasswordAction(
+  _previous: string | null,
+  formData: FormData
+): Promise<string | null> {
+  const user = await requireUser();
+  // Trimmed the same way as the login form, so what is saved can be typed back.
+  const current = optionalString(formData.get("currentPassword"));
+  const next = optionalString(formData.get("newPassword")) ?? "";
+  const confirmation = optionalString(formData.get("confirmPassword")) ?? "";
+
+  if (!current || !(await verifyPassword(current, user.passwordHash))) {
+    return "The current password is not right.";
+  }
+
+  const problem = newPasswordProblem({ current, next, confirmation });
+  if (problem) {
+    return problem;
+  }
+
+  // Matching the old hash stops two people on one login overwriting each other.
+  const changed = await prisma.user.updateMany({
+    where: { id: user.id, passwordHash: user.passwordHash },
+    data: { passwordHash: await hashPassword(next) }
+  });
+  if (changed.count !== 1) {
+    return "Someone else just changed this password. Log in again with the new one.";
+  }
+
+  await recordActivity({
+    actorUserId: user.id,
+    actorTeamId: user.teamId,
+    entityType: "user",
+    entityId: user.id,
+    action: "change_password"
+  });
+
+  // Sign this device back in; every other session is now out of date.
+  await signIn("credentials", {
+    username: user.username,
+    password: next,
+    redirectTo: "/account?passwordChanged=1"
+  });
+  return null;
 }
 
 export async function createEstateSaleAction(formData: FormData) {

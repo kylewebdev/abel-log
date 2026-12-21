@@ -2,6 +2,7 @@ import { Role } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { auth } from "@/auth";
+import { sessionVersion } from "@/lib/session-version";
 
 /**
  * Resolve the signed Auth.js session to the fresh DB user (with team). Reading
@@ -26,6 +27,11 @@ export async function getCurrentUser() {
       team: true
     }
   });
+
+  // The password changed after this device signed in.
+  if (user && session?.user?.sessionVersion !== sessionVersion(user.passwordHash)) {
+    return null;
+  }
 
   if (user?.role === Role.TEAM && !user.team?.isActive) {
     return null;
