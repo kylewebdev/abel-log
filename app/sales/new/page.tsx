@@ -4,7 +4,7 @@ import { createEstateSaleAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AppShell } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -143,10 +143,10 @@ export default async function NewSalePage({
 
           <div className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
             <div className="mx-auto flex max-w-2xl items-center gap-2">
-              <Button type="submit" size="xl" variant="accent" className="flex-1">
+              <SubmitButton pendingLabel="Creating…" size="xl" variant="accent" className="flex-1">
                 <Plus aria-hidden="true" />
                 Create &amp; start adding
-              </Button>
+              </SubmitButton>
             </div>
           </div>
         </form>

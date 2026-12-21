@@ -9,6 +9,7 @@ import { AuthError } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { batchRowStatus } from "@/lib/batch-rows";
 import {
   dollarsToCents,
   normalizeAddress,
@@ -604,19 +605,25 @@ export async function createBatchItemsAction(formData: FormData) {
 
   const rows = descriptions.map((rawDescription, index) => {
     const description = optionalString(rawDescription);
-    const priceCents = dollarsToCents(prices[index] ?? null);
+    const price = optionalString(prices[index] ?? null);
+    const rawQuantity = quantities[index] ?? null;
+    const status = batchRowStatus({
+      description: description ?? "",
+      price: price ?? "",
+      quantity: typeof rawQuantity === "string" ? rawQuantity : null
+    });
 
-    if (!description && priceCents === null) {
-      return null;
+    if (status === "invalidPrice") {
+      redirect(`/sales/${saleId}/batch?error=price`);
     }
-
-    if (!description || priceCents === null) {
-      return null;
-    }
-
-    const quantity = parseQuantity(quantities[index] ?? null);
-    if (quantity === null) {
+    if (status === "invalidQuantity") {
       redirect(`/sales/${saleId}/batch?error=quantity`);
+    }
+
+    const priceCents = dollarsToCents(price);
+    const quantity = parseQuantity(rawQuantity);
+    if (!description || priceCents === null || quantity === null) {
+      return null;
     }
 
     return {

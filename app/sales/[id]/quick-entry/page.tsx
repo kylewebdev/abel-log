@@ -12,6 +12,7 @@ import { StatusMessage } from "@/components/status-message";
 import { ReportGroupBadge } from "@/components/report-group-badge";
 import { ReportGroupPicker } from "@/components/report-group-picker";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { SingleItemPriceFields } from "@/components/item-price-fields";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -114,8 +115,8 @@ export default async function QuickEntryPage({
         {/* Sticky thumb-zone action bar — the repeated checkout action lives here. */}
         <div className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
           <div className="mx-auto max-w-6xl space-y-2">
-            <Button
-              type="submit"
+            <SubmitButton
+              pendingLabel="Saving…"
               name="intent"
               value="add-another"
               variant="accent"
@@ -124,11 +125,11 @@ export default async function QuickEntryPage({
             >
               <Plus aria-hidden="true" />
               Save + add another
-            </Button>
+            </SubmitButton>
             <div className="grid grid-cols-2 gap-2">
-              <Button type="submit" name="intent" value="save" variant="outline" size="lg">
+              <SubmitButton name="intent" value="save" variant="outline" size="lg">
                 Save &amp; close
-              </Button>
+              </SubmitButton>
               <Button asChild variant="ghost" size="lg">
                 <Link href={`/sales/${sale.id}`}>Cancel</Link>
               </Button>

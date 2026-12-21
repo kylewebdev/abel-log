@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { CheckCircle2, Plus, Save, Trash2 } from "lucide-react";
-import { parseQuantity } from "@/lib/format";
+import { batchRowStatus } from "@/lib/batch-rows";
 import { createBatchItemsAction } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ItemPriceFields } from "@/components/item-price-fields";
 import { ReportGroupPicker } from "@/components/report-group-picker";
+import { SubmitButton } from "@/components/submit-button";
 
 type Row = {
   id: number;
@@ -41,26 +42,19 @@ export function BatchEntryForm({
 }) {
   const [rows, setRows] = useState<Row[]>(() => [blankRow(), blankRow(), blankRow()]);
 
-  const { filledCount, partialCount, invalidQuantityCount } = useMemo(
+  const { filledCount, partialCount, invalidPriceCount, invalidQuantityCount } = useMemo(
     () =>
       rows.reduce(
         (counts, row) => {
-          const hasDescription = Boolean(row.description.trim());
-          const hasPrice = Boolean(row.price.trim());
-
-          if (hasDescription && hasPrice) {
-            if (parseQuantity(row.quantity) === null) {
-              counts.invalidQuantityCount += 1;
-            } else {
-              counts.filledCount += 1;
-            }
-          } else if (hasDescription || hasPrice) {
-            counts.partialCount += 1;
-          }
+          const status = batchRowStatus(row);
+          if (status === "ready") counts.filledCount += 1;
+          if (status === "incomplete") counts.partialCount += 1;
+          if (status === "invalidPrice") counts.invalidPriceCount += 1;
+          if (status === "invalidQuantity") counts.invalidQuantityCount += 1;
 
           return counts;
         },
-        { filledCount: 0, partialCount: 0, invalidQuantityCount: 0 }
+        { filledCount: 0, partialCount: 0, invalidPriceCount: 0, invalidQuantityCount: 0 }
       ),
     [rows]
   );
@@ -85,8 +79,12 @@ export function BatchEntryForm({
     );
   }
 
+  const saveDisabled =
+    filledCount === 0 || invalidPriceCount > 0 || invalidQuantityCount > 0;
   const saveHelp =
-    invalidQuantityCount > 0
+    invalidPriceCount > 0
+      ? "Prices must be a number, like 12.50."
+      : invalidQuantityCount > 0
       ? "Quantity must be a whole number of at least 1."
       : filledCount === 0
       ? partialCount > 0
@@ -108,8 +106,7 @@ export function BatchEntryForm({
         {rows.map((row, index) => {
           const hasDescription = Boolean(row.description.trim());
           const hasPrice = Boolean(row.price.trim());
-          const isReady = hasDescription && hasPrice && parseQuantity(row.quantity) !== null;
-          const isPartial = (hasDescription || hasPrice) && !isReady;
+          const status = batchRowStatus(row);
           const descriptionId = `batch-description-${row.id}`;
 
           return (
@@ -123,12 +120,20 @@ export function BatchEntryForm({
                   <span className="stamp text-[0.7rem] font-bold text-foreground">
                     Item {index + 1}
                   </span>
-                  {isReady ? (
+                  {status === "ready" ? (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-success">
                       <CheckCircle2 className="size-3.5" aria-hidden="true" />
                       Ready
                     </span>
-                  ) : isPartial ? (
+                  ) : status === "invalidPrice" ? (
+                    <span className="text-xs font-semibold text-destructive">
+                      Check price
+                    </span>
+                  ) : status === "invalidQuantity" ? (
+                    <span className="text-xs font-semibold text-destructive">
+                      Check quantity
+                    </span>
+                  ) : status === "incomplete" ? (
                     <span className="text-xs font-semibold text-muted-foreground">
                       Incomplete
                     </span>
@@ -195,19 +200,19 @@ export function BatchEntryForm({
           >
             {saveHelp}
           </p>
-          <Button
-            type="submit"
+          <SubmitButton
+            pendingLabel="Saving…"
             size="xl"
             variant="accent"
             className="w-full flex-1"
-            disabled={filledCount === 0 || invalidQuantityCount > 0}
+            disabled={saveDisabled}
             aria-describedby="batch-save-help"
-            title={filledCount === 0 || invalidQuantityCount > 0 ? saveHelp : undefined}
+            title={saveDisabled ? saveHelp : undefined}
           >
             <Save aria-hidden="true" />
             Save {filledCount > 0 ? `${filledCount} ` : ""}item
             {filledCount === 1 ? "" : "s"}
-          </Button>
+          </SubmitButton>
         </div>
       </div>
     </form>
