@@ -5,7 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { canAccessSale } from "@/lib/permissions";
-import { centsToDollars, itemLabel, itemTotalCents, saleTitle, shortDate } from "@/lib/format";
+import { centsToDollars, itemLabel, itemTotalCents, saleTitle, shortDate, shortPacificDate } from "@/lib/format";
 import { AppShell } from "@/components/app-shell";
 import { SaleContextHeader } from "@/components/sale-context-header";
 import { PrintButton } from "@/components/print-button";
@@ -105,7 +105,7 @@ export default async function SaleReportPage({
     return `/sales/${sale.id}/report${suffix ? `?${suffix}` : ""}`;
   };
 
-  const generatedOn = shortDate(new Date());
+  const generatedOn = shortPacificDate(new Date());
   const reportGroupLabel =
     groupFilter === "unassigned"
       ? "Unassigned items"

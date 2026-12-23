@@ -75,16 +75,42 @@ export function itemTotalCents(item: {
   return item.finalSoldPriceCents * item.quantity;
 }
 
-export function shortDate(value: Date | string | null | undefined) {
-  if (!value) {
-    return "Not set";
-  }
+const BUSINESS_TIME_ZONE = "America/Los_Angeles";
 
+function formatDate(value: Date | string, timeZone: string) {
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
-    year: "numeric"
+    year: "numeric",
+    timeZone
   }).format(new Date(value));
+}
+
+/**
+ * Format a sale's start or end date. These are calendar days with no time,
+ * stored as midnight UTC, so they must be read back in UTC.
+ */
+export function shortDate(value: Date | string | null | undefined) {
+  return value ? formatDate(value, "UTC") : "Not set";
+}
+
+/** Format a moment, such as when an item was added, as its Pacific day. */
+export function shortPacificDate(value: Date | string) {
+  return formatDate(value, BUSINESS_TIME_ZONE);
+}
+
+/** Today's Pacific calendar day as midnight UTC, comparable to sale dates. */
+export function pacificToday(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    timeZone: BUSINESS_TIME_ZONE
+  }).formatToParts(now);
+  const part = (type: "year" | "month" | "day") =>
+    Number(parts.find((entry) => entry.type === type)?.value);
+
+  return new Date(Date.UTC(part("year"), part("month") - 1, part("day")));
 }
 
 export function saleDateRange(sale: {
@@ -126,12 +152,12 @@ export function parseDateInput(value: FormDataEntryValue | null) {
     return null;
   }
 
-  const date = new Date(`${value}T00:00:00`);
+  const date = new Date(`${value}T00:00:00Z`);
   const [year, month, day] = value.split("-").map(Number);
   return !Number.isNaN(date.getTime()) &&
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
     ? date
     : null;
 }
