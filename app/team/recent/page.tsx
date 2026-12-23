@@ -98,12 +98,12 @@ export default async function TeamRecentPage() {
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 empty:hidden">
                     {item.isArchived ? <Badge variant="muted">Archived</Badge> : null}
                   </div>
 
                   {canManage ? (
-                    <div className="ml-auto flex items-center gap-1.5">
+                    <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 max-[359px]:gap-x-0">
                       {canEdit ? (
                         <Button asChild variant="outline" size="sm">
                           <Link

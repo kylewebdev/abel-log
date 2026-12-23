@@ -131,6 +131,28 @@
     letter-spacing: 0.08em;
   }
 
+  /* Equal-width columns that move to a new line once their text no longer
+     fits, e.g. when the phone is set to a large text size. */
+  .fit-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .fit-row > * {
+    flex: 1 1 0%;
+    min-width: fit-content;
+  }
+
+  .fit-row > .fit-full {
+    flex-basis: 100%;
+  }
+
+  /* Set by <StickyBars /> when the bars would cover too much of the screen. */
+  [data-tight-bars] [data-sticky-bar="top"],
+  [data-tight-bars="all"] [data-sticky-bar="bottom"] {
+    position: static;
+  }
+
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }

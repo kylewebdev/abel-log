@@ -46,7 +46,7 @@ export function AppNav({ role }: { role: string }) {
   const isActive = useIsActive();
 
   return (
-    <nav className="flex items-center gap-1" aria-label="Primary">
+    <nav className="flex flex-1 basis-[min-content] items-center gap-1" aria-label="Primary">
       {items.map((item) => {
         const active = isActive(item.href);
         return (

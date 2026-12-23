@@ -33,7 +33,10 @@ export function SaleContextHeader({
   const activeView = VIEWS.find((view) => view.key === active);
 
   return (
-    <section className="pt-safe sticky top-14 z-30 -mx-4 mb-4 border-b border-border bg-card/95 px-4 backdrop-blur-md md:-mx-6 md:px-6 print:hidden">
+    <section
+      data-sticky-bar="top"
+      className="pt-safe sticky top-[var(--app-header-height,3.5rem)] z-30 -mx-4 mb-4 border-b border-border bg-card/95 px-4 backdrop-blur-md md:-mx-6 md:px-6 print:hidden"
+    >
       <div className="mx-auto max-w-6xl space-y-2.5 py-2.5">
         <div className="flex items-center justify-between gap-3">
           <Breadcrumbs
@@ -53,7 +56,7 @@ export function SaleContextHeader({
 
         <nav
           aria-label="Sale tools"
-          className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/60 p-1"
+          className="fit-row gap-1 rounded-lg border border-border bg-muted/60 p-1"
         >
           {VIEWS.map((view) => {
             const isActive = active === view.key;

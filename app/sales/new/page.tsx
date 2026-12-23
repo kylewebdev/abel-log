@@ -108,7 +108,7 @@ export default async function NewSalePage({
             <summary className="focus-ring cursor-pointer rounded-md p-3.5 text-sm font-bold">
               Optional sale details
             </summary>
-            <div className="grid gap-4 border-t border-border p-3.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 border-t border-border p-3.5 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="saleName">Sale name</Label>
                 <Input id="saleName" name="saleName" placeholder="Johnson Estate" />
@@ -146,7 +146,7 @@ export default async function NewSalePage({
             </div>
           </details>
 
-          <div className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
+          <div data-sticky-bar="bottom" className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
             <div className="mx-auto flex max-w-2xl items-center gap-2">
               <SubmitButton pendingLabel="Creating…" size="xl" variant="accent" className="flex-1">
                 <Plus aria-hidden="true" />
