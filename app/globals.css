@@ -30,9 +30,15 @@
     --warning: oklch(73% 0.15 78deg);
     --warning-foreground: oklch(27% 0.06 70deg);
     --border: oklch(81% 0.017 86deg);
-    --input: oklch(78% 0.02 86deg);
+    /* Outline of typing boxes and outlined buttons: at least 3:1 on every
+       surface they sit on (card, background, muted). */
+    --input: oklch(60% 0.02 86deg);
     --ring: oklch(58.5% 0.196 33deg);
     --radius: 0.625rem;
+
+    /* Size of `text-xs`, the smallest text on screen. Print resets it below. */
+    --text-xs: 0.8125rem;
+    --text-xs-leading: 1.125rem;
 
     --font-display: "Bricolage Grotesque", "Hanken Grotesk", ui-sans-serif,
       system-ui, sans-serif;
@@ -191,6 +197,10 @@
     --muted: oklch(100% 0 0deg);
     --muted-foreground: oklch(35% 0 0deg);
     --border: oklch(68% 0 0deg);
+
+    /* The printed report keeps its original small text. */
+    --text-xs: 0.75rem;
+    --text-xs-leading: 1rem;
   }
 
   body {

@@ -35,7 +35,7 @@ export function SaleContextHeader({
   return (
     <section
       data-sticky-bar="top"
-      className="pt-safe sticky top-[var(--app-header-height,3.5rem)] z-30 -mx-4 mb-4 border-b border-border bg-card/95 px-4 backdrop-blur-md md:-mx-6 md:px-6 print:hidden"
+      className="pt-safe sticky top-[var(--app-header-height,3.5rem)] z-30 -mx-4 mb-4 border-b border-border bg-background px-4 backdrop-blur-md md:-mx-6 md:px-6 print:hidden"
     >
       <div className="mx-auto max-w-6xl space-y-2.5 py-2.5">
         <div className="flex items-center justify-between gap-3">
@@ -66,7 +66,7 @@ export function SaleContextHeader({
                 href={`/sales/${sale.id}/${view.path}`}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "focus-ring flex min-h-10 items-center justify-center gap-1.5 rounded-md text-sm font-bold transition-colors",
+                  "focus-ring flex min-h-11 items-center justify-center gap-1.5 rounded-md text-sm font-bold transition-colors",
                   isActive
                     ? "bg-card text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"

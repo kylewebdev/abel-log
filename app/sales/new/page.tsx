@@ -134,7 +134,7 @@ export default async function NewSalePage() {
             </div>
           </details>
 
-          <div data-sticky-bar="bottom" className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
+          <div data-sticky-bar="bottom" className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
             <div className="mx-auto flex max-w-2xl items-center gap-2">
               <SubmitButton pendingLabel="Creating…" size="xl" variant="accent" className="flex-1">
                 <Plus aria-hidden="true" />
