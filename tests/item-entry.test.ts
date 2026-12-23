@@ -47,8 +47,8 @@ test("sale date validation rejects missing and impossible calendar dates", () =>
     const date = parseDateInput(value);
     assert.ok(date);
     const [year, month, day] = value.split("-").map(Number);
-    assert.equal(date.getFullYear(), year);
-    assert.equal(date.getMonth(), month - 1);
-    assert.equal(date.getDate(), day);
+    assert.equal(date.getUTCFullYear(), year);
+    assert.equal(date.getUTCMonth(), month - 1);
+    assert.equal(date.getUTCDate(), day);
   }
 });
