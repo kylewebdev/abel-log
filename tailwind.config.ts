@@ -40,6 +40,9 @@ const config: Config = {
         display: ["var(--font-display)"],
         mono: ["var(--font-mono)"]
       },
+      fontSize: {
+        xs: ["var(--text-xs)", { lineHeight: "var(--text-xs-leading)" }]
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

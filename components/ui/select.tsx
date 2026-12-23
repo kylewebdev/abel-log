@@ -10,7 +10,7 @@ export function Select({
     <div className="relative">
       <select
         className={cn(
-          "focus-ring flex min-h-12 w-full appearance-none rounded-md border border-input bg-card px-3.5 py-2.5 pr-10 text-base text-foreground shadow-sm transition-colors hover:border-foreground/25 md:text-sm",
+          "focus-ring flex min-h-12 w-full appearance-none rounded-md border border-input bg-card px-3.5 py-2.5 pr-10 text-base text-foreground shadow-sm transition-colors hover:border-foreground/25",
           className
         )}
         {...props}

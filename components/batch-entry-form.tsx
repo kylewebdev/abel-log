@@ -133,7 +133,7 @@ export function BatchEntryForm({
               <legend className="sr-only">Item {index + 1}</legend>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="stamp text-[0.7rem] font-bold text-foreground">
+                  <span className="stamp text-xs font-bold text-foreground">
                     Item {index + 1}
                   </span>
                   {status === "ready" ? (
@@ -207,7 +207,7 @@ export function BatchEntryForm({
         Add another item
       </Button>
 
-      <div className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
+      <div className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
         <div className="mx-auto max-w-6xl space-y-2 sm:flex sm:items-center sm:gap-4 sm:space-y-0">
           <p
             id="batch-save-help"
