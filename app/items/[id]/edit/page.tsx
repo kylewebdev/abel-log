@@ -13,6 +13,7 @@ import {
 } from "@/lib/actions";
 import { canDeleteItem, canManageItem } from "@/lib/permissions";
 import { centsToInput, itemLabel, saleTitle } from "@/lib/format";
+import { ActionForm, FieldError } from "@/components/action-form";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { SingleItemPriceFields } from "@/components/item-price-fields";
@@ -22,7 +23,6 @@ import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { ErrorMessage } from "@/components/error-message";
 import { ReportGroupBadge } from "@/components/report-group-badge";
 
 export const metadata: Metadata = { title: "Edit item" };
@@ -103,23 +103,7 @@ export default async function EditItemPage({
           {saleTitle(item.estateSale)}
         </p>
 
-        {paramsValue.error === "missing" ? (
-          <ErrorMessage className="mb-0 mt-4">
-            Description and final sold price are required.
-          </ErrorMessage>
-        ) : null}
-        {paramsValue.error === "group" ? (
-          <ErrorMessage className="mb-0 mt-4">
-            Choose a report group that belongs to this sale.
-          </ErrorMessage>
-        ) : null}
-        {paramsValue.error === "quantity" ? (
-          <ErrorMessage className="mb-0 mt-4">
-            Quantity must be a whole number of at least 1.
-          </ErrorMessage>
-        ) : null}
-
-        <form id="edit-item-form" action={updateSoldItemAction} className="mt-5 space-y-4">
+        <ActionForm id="edit-item-form" action={updateSoldItemAction} className="mt-5 space-y-4">
           <input type="hidden" name="itemId" value={item.id} />
           <input type="hidden" name="next" value={next} />
           {item.estateSale.reportGroups.length > 0 ? (
@@ -130,7 +114,7 @@ export default async function EditItemPage({
                 name="reportGroupId"
                 defaultValue={item.reportGroupId ? String(item.reportGroupId) : ""}
                 className="font-bold"
-                aria-describedby="report-group-help"
+                aria-describedby="report-group-help reportGroupId-error"
               >
                 <option value="">Unassigned</option>
                 {item.estateSale.reportGroups.map((group) => (
@@ -143,6 +127,7 @@ export default async function EditItemPage({
               <p id="report-group-help" className="text-xs text-muted-foreground">
                 Correct the group here if this item was logged under the wrong one.
               </p>
+              <FieldError name="reportGroupId" />
             </div>
           ) : null}
           <div className="space-y-1.5">
@@ -153,14 +138,16 @@ export default async function EditItemPage({
               defaultValue={item.itemDescription}
               className="h-14 text-lg font-semibold"
               required
+              aria-describedby="description-error"
             />
+            <FieldError name="description" />
           </div>
           <SingleItemPriceFields
             defaultQuantity={item.quantity}
             defaultPrice={centsToInput(item.finalSoldPriceCents)}
           />
 
-        </form>
+        </ActionForm>
 
         <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-4">
           {!item.isArchived ? (

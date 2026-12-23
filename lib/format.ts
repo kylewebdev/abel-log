@@ -35,7 +35,9 @@ export function dollarsToCents(value: FormDataEntryValue | null) {
     return null;
   }
 
-  return Math.round(parsed * 100);
+  const cents = Math.round(parsed * 100);
+  // Larger amounts do not fit the database column and would fail to save.
+  return Math.abs(cents) <= 2147483647 ? cents : null;
 }
 
 export function centsToDollars(cents: number) {

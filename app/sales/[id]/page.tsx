@@ -54,6 +54,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ReportGroupBadge } from "@/components/report-group-badge";
 import { REPORT_GROUP_COLORS } from "@/lib/report-groups";
+import { ActionForm, FieldError } from "@/components/action-form";
 import { ErrorMessage } from "@/components/error-message";
 import { cn } from "@/lib/utils";
 
@@ -243,7 +244,7 @@ export default async function SaleDetailPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form
+              <ActionForm
                 action={updateEstateSaleAction}
                 className="grid gap-4 sm:grid-cols-2"
               >
@@ -294,7 +295,9 @@ export default async function SaleDetailPage({
                     inputMode="decimal"
                     className="price"
                     defaultValue={centsToInput(sale.reportThresholdCents)}
+                    aria-describedby="reportThreshold-error"
                   />
+                  <FieldError name="reportThreshold" />
                 </div>
                 {isManager ? (
                   <>
@@ -334,7 +337,7 @@ export default async function SaleDetailPage({
                     Save sale details
                   </Button>
                 </div>
-              </form>
+              </ActionForm>
             </CardContent>
           </Card>
 

@@ -63,7 +63,8 @@ export function ReportGroupPicker({
       <Select
         id={`report-group-${saleId}`}
         name="reportGroupId"
-        value={selectedId}
+        // A group paused elsewhere drops out of the list; ask for a new choice.
+        value={selectedGroup ? selectedId : ""}
         onChange={(event) => {
           const value = event.target.value;
           setSelectedId(value);
@@ -75,7 +76,7 @@ export function ReportGroupPicker({
         }}
         required
         className="font-bold"
-        aria-describedby={`report-group-help-${saleId}`}
+        aria-describedby={`report-group-help-${saleId} reportGroupId-error`}
       >
         <option value="" disabled>
           Choose a report group
