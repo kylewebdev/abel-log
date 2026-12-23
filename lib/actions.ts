@@ -2,6 +2,7 @@
 
 import {
   EntrySource,
+  Prisma,
   Role,
   SaleStatus
 } from "@prisma/client";
@@ -17,6 +18,12 @@ import {
   parseDateInput,
   parseQuantity
 } from "@/lib/format";
+import {
+  PRICE_ERROR,
+  QUANTITY_ERROR,
+  THRESHOLD_ERROR,
+  type FormError
+} from "@/lib/form-error";
 import { requireManagement, requireUser } from "@/lib/auth";
 import {
   canAccessSale,
@@ -38,6 +45,7 @@ import { newPasswordProblem } from "@/lib/password-rules";
 import { signIn, signOut } from "@/auth";
 
 const DEFAULT_REDIRECT = "/sales";
+const LOGIN_ERROR = "Enter a valid username and password.";
 
 function formId(value: FormDataEntryValue | null) {
   const id = Number(value);
@@ -74,12 +82,15 @@ async function recordActivity({
   });
 }
 
-export async function loginAction(formData: FormData) {
+export async function loginAction(
+  _previous: FormError | null,
+  formData: FormData
+): Promise<FormError | null> {
   const username = optionalString(formData.get("username"))?.toLowerCase();
   const password = optionalString(formData.get("password"));
 
   if (!username || !password) {
-    redirect("/login?error=missing");
+    return { field: "password", message: LOGIN_ERROR };
   }
 
   try {
@@ -92,10 +103,11 @@ export async function loginAction(formData: FormData) {
     // A failed credential check throws AuthError; a successful sign-in throws
     // the NEXT_REDIRECT control-flow error, which must be allowed to bubble.
     if (error instanceof AuthError) {
-      redirect("/login?error=invalid");
+      return { field: "password", message: LOGIN_ERROR };
     }
     throw error;
   }
+  return null;
 }
 
 export async function logoutAction() {
@@ -148,17 +160,26 @@ export async function changePasswordAction(
   return null;
 }
 
-export async function createEstateSaleAction(formData: FormData) {
+export async function createEstateSaleAction(
+  _previous: FormError | null,
+  formData: FormData
+): Promise<FormError | null> {
   const user = await requireUser();
   const address = optionalString(formData.get("address"));
 
   if (!address) {
-    redirect("/sales/new?error=address");
+    return {
+      field: "address",
+      message: "An address is required to create a sale."
+    };
   }
 
   const startDate = parseDateInput(formData.get("startDate"));
   if (!startDate) {
-    redirect("/sales/new?error=date");
+    return {
+      field: "startDate",
+      message: "A valid start date is required to create a sale."
+    };
   }
 
   const assignedTeamId =
@@ -166,8 +187,16 @@ export async function createEstateSaleAction(formData: FormData) {
       ? user.teamId
       : formId(formData.get("assignedTeamId"));
 
+  const teamError = {
+    field: "assignedTeamId",
+    message:
+      user.role === Role.MANAGEMENT
+        ? "Choose an active team to create a sale."
+        : "This team account is not assigned to an active team."
+  };
+
   if (!assignedTeamId) {
-    redirect("/sales/new?error=team");
+    return teamError;
   }
 
   const assignedTeam = await prisma.team.findFirst({
@@ -176,7 +205,15 @@ export async function createEstateSaleAction(formData: FormData) {
   });
 
   if (!assignedTeam) {
-    redirect("/sales/new?error=team");
+    return teamError;
+  }
+
+  // Left blank, the threshold falls back to the default.
+  const reportThresholdCents = optionalString(formData.get("reportThreshold"))
+    ? dollarsToCents(formData.get("reportThreshold"))
+    : 2500;
+  if (reportThresholdCents === null) {
+    return { field: "reportThreshold", message: THRESHOLD_ERROR };
   }
 
   const normalizedAddress = normalizeAddress(address);
@@ -198,9 +235,6 @@ export async function createEstateSaleAction(formData: FormData) {
   if (duplicate) {
     redirect(`/sales/${duplicate.id}?duplicate=1`);
   }
-
-  const reportThresholdCents =
-    dollarsToCents(formData.get("reportThreshold")) ?? 2500;
 
   const sale = await prisma.estateSale.create({
     data: {
@@ -233,7 +267,10 @@ export async function createEstateSaleAction(formData: FormData) {
   redirect(`/sales/${sale.id}/quick-entry?created=1`);
 }
 
-export async function updateEstateSaleAction(formData: FormData) {
+export async function updateEstateSaleAction(
+  _previous: FormError | null,
+  formData: FormData
+): Promise<FormError | null> {
   const user = await requireManagement();
   const saleId = formId(formData.get("saleId"));
 
@@ -245,8 +282,11 @@ export async function updateEstateSaleAction(formData: FormData) {
     where: { id: saleId }
   });
 
-  const reportThresholdCents =
-    dollarsToCents(formData.get("reportThreshold")) ?? before.reportThresholdCents;
+  const reportThresholdCents = dollarsToCents(formData.get("reportThreshold"));
+  if (reportThresholdCents === null) {
+    return { field: "reportThreshold", message: THRESHOLD_ERROR };
+  }
+
   const requestedStatus = optionalString(formData.get("status"));
   const status =
     requestedStatus &&
@@ -538,7 +578,9 @@ async function reportGroupForNewItems({
   saleId: number;
   value: FormDataEntryValue | null;
   entryPath: "quick-entry" | "batch";
-}) {
+}): Promise<
+  { reportGroupId: number | null; error?: undefined } | { error: FormError }
+> {
   const reportGroupId = formId(value);
 
   if (reportGroupId) {
@@ -552,7 +594,7 @@ async function reportGroupForNewItems({
     });
 
     if (group) {
-      return group.id;
+      return { reportGroupId: group.id };
     }
   }
 
@@ -564,32 +606,52 @@ async function reportGroupForNewItems({
   });
 
   if (activeGroupCount > 0) {
-    redirect(`/sales/${saleId}/${entryPath}?error=group`);
+    // Send back the current groups; they changed since this page was opened.
+    revalidatePath(`/sales/${saleId}/${entryPath}`);
+    return {
+      error: {
+        field: "reportGroupId",
+        message: "Choose an active report group, then save again."
+      }
+    };
   }
 
-  return null;
+  return { reportGroupId: null };
 }
 
-export async function createSoldItemAction(formData: FormData) {
+export async function createSoldItemAction(
+  _previous: FormError | null,
+  formData: FormData
+): Promise<FormError | null> {
   const user = await requireUser();
   const saleId = formId(formData.get("saleId"));
   const description = optionalString(formData.get("description"));
   const priceCents = dollarsToCents(formData.get("price"));
   const quantity = parseQuantity(formData.get("quantity"));
 
-  if (!saleId || !description || priceCents === null) {
-    redirect(saleId ? `/sales/${saleId}/quick-entry?error=missing` : "/sales");
+  if (!saleId) {
+    redirect("/sales");
+  }
+  if (!description) {
+    return { field: "description", message: "Add a description." };
   }
   if (quantity === null) {
-    redirect(`/sales/${saleId}/quick-entry?error=quantity`);
+    return { field: "quantity", message: QUANTITY_ERROR };
+  }
+  if (priceCents === null) {
+    return { field: "price", message: PRICE_ERROR };
   }
 
   await requireSaleItemAccess({ user, saleId });
-  const reportGroupId = await reportGroupForNewItems({
+  const group = await reportGroupForNewItems({
     saleId,
     value: formData.get("reportGroupId"),
     entryPath: "quick-entry"
   });
+  if (group.error) {
+    return group.error;
+  }
+  const { reportGroupId } = group;
 
   const source =
     optionalString(formData.get("entrySource")) === "PAPER"
@@ -630,10 +692,14 @@ export async function createSoldItemAction(formData: FormData) {
     redirect(`/sales/${saleId}?saved=1`);
   }
 
-  redirect(`/sales/${saleId}/quick-entry?saved=1`);
+  // The new id gives the entry page a fresh, empty form for the next item.
+  redirect(`/sales/${saleId}/quick-entry?saved=${item.id}`);
 }
 
-export async function createBatchItemsAction(formData: FormData) {
+export async function createBatchItemsAction(
+  _previous: FormError | null,
+  formData: FormData
+): Promise<FormError | null> {
   const user = await requireUser();
   const saleId = formId(formData.get("saleId"));
 
@@ -642,17 +708,22 @@ export async function createBatchItemsAction(formData: FormData) {
   }
 
   await requireSaleItemAccess({ user, saleId });
-  const reportGroupId = await reportGroupForNewItems({
+  const group = await reportGroupForNewItems({
     saleId,
     value: formData.get("reportGroupId"),
     entryPath: "batch"
   });
+  if (group.error) {
+    return group.error;
+  }
+  const { reportGroupId } = group;
 
   const descriptions = formData.getAll("description[]");
   const prices = formData.getAll("price[]");
   const quantities = formData.getAll("quantity[]");
 
-  const rows = descriptions.map((rawDescription, index) => {
+  const validRows: Prisma.SoldItemCreateManyInput[] = [];
+  for (const [index, rawDescription] of descriptions.entries()) {
     const description = optionalString(rawDescription);
     const price = optionalString(prices[index] ?? null);
     const rawQuantity = quantities[index] ?? null;
@@ -663,19 +734,19 @@ export async function createBatchItemsAction(formData: FormData) {
     });
 
     if (status === "invalidPrice") {
-      redirect(`/sales/${saleId}/batch?error=price`);
+      return { message: `${PRICE_ERROR} No items were saved.` };
     }
     if (status === "invalidQuantity") {
-      redirect(`/sales/${saleId}/batch?error=quantity`);
+      return { message: `${QUANTITY_ERROR} No items were saved.` };
     }
 
     const priceCents = dollarsToCents(price);
     const quantity = parseQuantity(rawQuantity);
     if (!description || priceCents === null || quantity === null) {
-      return null;
+      continue;
     }
 
-    return {
+    validRows.push({
       estateSaleId: saleId,
       submittedTeamId: user.role === Role.TEAM ? user.teamId : null,
       createdByUserId: user.id,
@@ -685,10 +756,8 @@ export async function createBatchItemsAction(formData: FormData) {
       finalSoldPriceCents: priceCents,
       entrySource: EntrySource.PAPER,
       soldDate: new Date()
-    };
-  });
-
-  const validRows = rows.filter((row): row is NonNullable<typeof row> => Boolean(row));
+    });
+  }
 
   if (validRows.length > 0) {
     await prisma.soldItem.createMany({
@@ -711,7 +780,10 @@ export async function createBatchItemsAction(formData: FormData) {
   redirect(`/sales/${saleId}?batchSaved=${validRows.length}`);
 }
 
-export async function updateSoldItemAction(formData: FormData) {
+export async function updateSoldItemAction(
+  _previous: FormError | null,
+  formData: FormData
+): Promise<FormError | null> {
   const user = await requireUser();
   const itemId = formId(formData.get("itemId"));
 
@@ -739,11 +811,14 @@ export async function updateSoldItemAction(formData: FormData) {
     ? parseQuantity(formData.get("quantity"))
     : before.quantity;
 
-  if (!description || priceCents === null) {
-    redirect(`/items/${itemId}/edit?error=missing`);
+  if (!description) {
+    return { field: "description", message: "Add a description." };
   }
   if (quantity === null) {
-    redirect(`/items/${itemId}/edit?error=quantity`);
+    return { field: "quantity", message: QUANTITY_ERROR };
+  }
+  if (priceCents === null) {
+    return { field: "price", message: PRICE_ERROR };
   }
 
   const reportGroupId = requestedReportGroupId
@@ -759,7 +834,10 @@ export async function updateSoldItemAction(formData: FormData) {
     : null;
 
   if (requestedReportGroupId && !reportGroupId) {
-    redirect(`/items/${itemId}/edit?error=group`);
+    return {
+      field: "reportGroupId",
+      message: "Choose a report group that belongs to this sale."
+    };
   }
 
   const after = await prisma.soldItem.update({

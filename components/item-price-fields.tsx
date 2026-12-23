@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { centsToDollars, dollarsToCents, itemTotalCents, parseQuantity } from "@/lib/format";
+import { FieldError } from "@/components/action-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -44,8 +45,10 @@ export function ItemPriceFields({
           onChange={(event) => onChange({ quantity: event.target.value })}
           required={required}
           aria-invalid={parsedQuantity === null || undefined}
+          aria-describedby={batch ? undefined : "quantity-error"}
           className={batch ? "max-w-32 font-semibold" : "h-14 max-w-32 text-lg font-semibold"}
         />
+        {batch ? null : <FieldError name="quantity" />}
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={priceId}>Sold price per item</Label>
@@ -67,12 +70,13 @@ export function ItemPriceFields({
             autoComplete="off"
             required={required}
             aria-invalid={(price.trim() !== "" && priceCents === null) || undefined}
-            aria-describedby={`${priceId}-help`}
+            aria-describedby={batch ? `${priceId}-help` : `${priceId}-help price-error`}
           />
         </div>
         <p id={`${priceId}-help`} className="text-xs text-muted-foreground">
           Enter the price for one item or bundle.
         </p>
+        {batch ? null : <FieldError name="price" />}
       </div>
       <div className="text-sm font-semibold">
         Total sold price:{" "}

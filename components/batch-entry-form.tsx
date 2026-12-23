@@ -2,21 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Plus, Save, Trash2 } from "lucide-react";
-import { batchRowStatus } from "@/lib/batch-rows";
+import { batchRowStatus, type BatchRow } from "@/lib/batch-rows";
 import { createBatchItemsAction } from "@/lib/actions";
+import { ActionForm, FieldError } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ItemPriceFields } from "@/components/item-price-fields";
 import { ReportGroupPicker } from "@/components/report-group-picker";
 import { SubmitButton } from "@/components/submit-button";
+import { useUnsavedRows } from "@/components/use-unsaved-rows";
 
-type Row = {
-  id: number;
-  description: string;
-  price: string;
-  quantity: string;
-};
+type Row = BatchRow & { id: number };
 
 let rowCounter = 0;
 function blankRow(): Row {
@@ -41,6 +38,12 @@ export function BatchEntryForm({
   }[];
 }) {
   const [rows, setRows] = useState<Row[]>(() => [blankRow(), blankRow(), blankRow()]);
+  const { restored, markSaved } = useUnsavedRows({
+    saleId,
+    rows,
+    onRestore: (saved) =>
+      setRows(saved.map((row) => ({ ...blankRow(), ...row })))
+  });
 
   const listRef = useRef<HTMLDivElement>(null);
   const focusRowIndex = useRef<number | null>(null);
@@ -111,12 +114,25 @@ export function BatchEntryForm({
         : `${filledCount} ${filledCount === 1 ? "item is" : "items are"} ready to save.`;
 
   return (
-    <form action={createBatchItemsAction}>
+    <ActionForm
+      action={createBatchItemsAction}
+      onRedirect={(digest) => {
+        // Being sent to log in again is also a redirect, but saves nothing.
+        if (digest.includes("batchSaved=")) markSaved();
+      }}
+    >
       <input type="hidden" name="saleId" value={saleId} />
 
-      <div className="mb-4">
+      <div className="mb-4 space-y-3">
         <ReportGroupPicker saleId={saleId} groups={reportGroups} />
+        <FieldError name="reportGroupId" />
       </div>
+
+      {restored ? (
+        <p role="status" className="mb-4 text-sm font-semibold">
+          Your unsaved items from earlier are back.
+        </p>
+      ) : null}
 
       <div ref={listRef} className="space-y-3">
         {rows.map((row, index) => {
@@ -232,6 +248,6 @@ export function BatchEntryForm({
           </SubmitButton>
         </div>
       </div>
-    </form>
+    </ActionForm>
   );
 }
