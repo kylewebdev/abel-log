@@ -5,7 +5,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { canAccessSale } from "@/lib/permissions";
-import { centsToDollars, itemLabel, itemTotalCents, saleTitle, shortDate } from "@/lib/format";
+import { centsToDollars, centsToShortDollars, itemLabel, itemTotalCents, saleTitle, shortDate } from "@/lib/format";
 import { AppShell } from "@/components/app-shell";
 import { SaleContextHeader } from "@/components/sale-context-header";
 import { PrintButton } from "@/components/print-button";
@@ -234,14 +234,14 @@ export default async function SaleReportPage({
           >
             <Link
               href={toggleHref("include_under_threshold", !includeUnderThreshold)}
-              aria-label={`${includeUnderThreshold ? "Hide" : "Show"} items under threshold`}
             >
               {includeUnderThreshold ? (
                 <EyeOff aria-hidden="true" />
               ) : (
                 <Eye aria-hidden="true" />
               )}
-              Under threshold
+              {includeUnderThreshold ? "Hide" : "Show"} items under{" "}
+              {centsToShortDollars(sale.reportThresholdCents)}
             </Link>
           </Button>
           <Button

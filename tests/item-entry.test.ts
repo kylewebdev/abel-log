@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dollarsToCents, itemLabel, itemTotalCents, parseDateInput, parseQuantity } from "../lib/format";
+import { centsToShortDollars, dollarsToCents, itemLabel, itemTotalCents, parseDateInput, parseQuantity } from "../lib/format";
 
 test("item totals follow quantity increases and decreases without compounding the price", () => {
   const item = { finalSoldPriceCents: 2500, quantity: 1 };
@@ -51,4 +51,10 @@ test("sale date validation rejects missing and impossible calendar dates", () =>
     assert.equal(date.getMonth(), month - 1);
     assert.equal(date.getDate(), day);
   }
+});
+
+test("label prices drop the cents only for whole dollar amounts", () => {
+  assert.equal(centsToShortDollars(2500), "$25");
+  assert.equal(centsToShortDollars(2550), "$25.50");
+  assert.equal(centsToShortDollars(100000), "$1,000");
 });

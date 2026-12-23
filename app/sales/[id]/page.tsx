@@ -181,7 +181,7 @@ export default async function SaleDetailPage({
         <Button asChild size="lg" variant="accent" className="col-span-2 sm:col-span-1">
           <Link href={`/sales/${sale.id}/quick-entry`}>
             <NotebookPen aria-hidden="true" />
-            Add item
+            Add items
           </Link>
         </Button>
         <Button asChild size="lg" variant="outline">

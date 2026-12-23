@@ -46,6 +46,11 @@ export function centsToDollars(cents: number) {
   }).format(cents / 100);
 }
 
+/** Dollars for labels: whole amounts drop the cents, so $25.00 reads "$25". */
+export function centsToShortDollars(cents: number) {
+  return centsToDollars(cents).replace(/\.00$/, "");
+}
+
 export function centsToInput(cents: number) {
   return (cents / 100).toFixed(2);
 }

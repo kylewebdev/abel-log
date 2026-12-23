@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { ErrorMessage } from "@/components/error-message";
 import { Label } from "@/components/ui/label";
 
-export const metadata: Metadata = { title: "Quick entry" };
+export const metadata: Metadata = { title: "Add items" };
 
 export default async function QuickEntryPage({
   params,

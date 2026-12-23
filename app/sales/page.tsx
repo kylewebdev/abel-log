@@ -20,7 +20,7 @@ import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { centsToDollars, saleDateRange, saleTitle } from "@/lib/format";
+import { centsToShortDollars, saleDateRange, saleTitle } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { archiveEstateSaleAction } from "@/lib/actions";
 import { ErrorMessage } from "@/components/error-message";
@@ -249,9 +249,9 @@ function SaleCard({
           </span>
           <span className="ml-auto text-xs text-muted-foreground">
             <span className="price">
-              {centsToDollars(sale.reportThresholdCents)}
+              {centsToShortDollars(sale.reportThresholdCents)}
             </span>{" "}
-            min
+            report minimum
           </span>
         </div>
       </div>

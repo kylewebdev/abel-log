@@ -5,7 +5,7 @@ import {
   Rows3,
   type LucideIcon
 } from "lucide-react";
-import { centsToDollars, saleTitle } from "@/lib/format";
+import { centsToShortDollars, saleTitle } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 
@@ -18,7 +18,7 @@ type SaleContext = {
 };
 
 const VIEWS: { key: string; label: string; icon: LucideIcon; path: string }[] = [
-  { key: "quick", label: "Quick", icon: NotebookPen, path: "quick-entry" },
+  { key: "quick", label: "Add items", icon: NotebookPen, path: "quick-entry" },
   { key: "batch", label: "Batch", icon: Rows3, path: "batch" },
   { key: "report", label: "Report", icon: FileBarChart2, path: "report" }
 ];
@@ -45,9 +45,9 @@ export function SaleContextHeader({
           />
           <span className="hidden shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground sm:inline-flex">
             <span className="price text-foreground">
-              {centsToDollars(sale.reportThresholdCents)}
+              {centsToShortDollars(sale.reportThresholdCents)}
             </span>
-            min
+            report minimum
           </span>
         </div>
 
