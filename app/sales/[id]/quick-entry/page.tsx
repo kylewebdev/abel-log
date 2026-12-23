@@ -9,6 +9,7 @@ import { createSoldItemAction } from "@/lib/actions";
 import { centsToDollars, itemLabel, itemTotalCents, saleTitle } from "@/lib/format";
 import { AppShell } from "@/components/app-shell";
 import { SaleContextHeader } from "@/components/sale-context-header";
+import { ActionForm, FieldError } from "@/components/action-form";
 import { StatusMessage } from "@/components/status-message";
 import { ReportGroupBadge } from "@/components/report-group-badge";
 import { ReportGroupPicker } from "@/components/report-group-picker";
@@ -16,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { SingleItemPriceFields } from "@/components/item-price-fields";
 import { Input } from "@/components/ui/input";
-import { ErrorMessage } from "@/components/error-message";
 import { Label } from "@/components/ui/label";
 
 export const metadata: Metadata = { title: "Quick entry" };
@@ -74,27 +74,13 @@ export default async function QuickEntryPage({
       <SaleContextHeader sale={sale} active="quick" />
       <StatusMessage params={paramsValue} />
 
-      {paramsValue.error === "missing" ? (
-        <ErrorMessage>
-          Add a description and a final sold price.
-        </ErrorMessage>
-      ) : null}
-      {paramsValue.error === "group" ? (
-        <ErrorMessage>
-          Choose an active report group before saving this item.
-        </ErrorMessage>
-      ) : null}
-      {paramsValue.error === "quantity" ? (
-        <ErrorMessage>
-          Quantity must be a whole number of at least 1.
-        </ErrorMessage>
-      ) : null}
-
-      <form action={createSoldItemAction}>
+      {/* A new key after each save clears the form; a rejected save keeps it. */}
+      <ActionForm key={String(paramsValue.saved)} action={createSoldItemAction}>
         <input type="hidden" name="saleId" value={sale.id} />
 
         <div className="space-y-4">
           <ReportGroupPicker saleId={sale.id} groups={sale.reportGroups} />
+          <FieldError name="reportGroupId" />
 
           <div className="space-y-1.5">
             <Label htmlFor="description">Item or bundle sold</Label>
@@ -106,11 +92,12 @@ export default async function QuickEntryPage({
               required
               autoFocus
               autoComplete="off"
+              aria-describedby="description-error"
             />
+            <FieldError name="description" />
           </div>
 
-          {/* Reset the controlled inputs after Save + add another creates an item. */}
-          <SingleItemPriceFields key={recentItems[0]?.id ?? "new"} />
+          <SingleItemPriceFields />
           <p className="text-xs text-muted-foreground">
             Reports include item totals of {centsToDollars(sale.reportThresholdCents)} and up by default.
           </p>
@@ -141,7 +128,7 @@ export default async function QuickEntryPage({
             </div>
           </div>
         </div>
-      </form>
+      </ActionForm>
 
       <section className="mt-6" aria-labelledby="recently-logged-heading">
         <h2
