@@ -537,7 +537,7 @@ export default async function SaleDetailPage({
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px]">
           <section className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="fit-row gap-2">
               <Stat label="Active" value={activeItems.reduce((sum, item) => sum + item.quantity, 0)} />
               <Stat label="Archived" value={archivedItems.reduce((sum, item) => sum + item.quantity, 0)} />
             </div>
