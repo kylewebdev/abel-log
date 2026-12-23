@@ -19,7 +19,7 @@ import { SingleItemPriceFields } from "@/components/item-price-fields";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export const metadata: Metadata = { title: "Quick entry" };
+export const metadata: Metadata = { title: "Add items" };
 
 export default async function QuickEntryPage({
   params,
