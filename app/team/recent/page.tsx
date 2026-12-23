@@ -15,12 +15,19 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmButton } from "@/components/confirm-button";
+import { ItemNotice } from "@/components/item-notice";
 import { ReportGroupBadge } from "@/components/report-group-badge";
+import { readItemNotice } from "@/lib/item-notice";
 
 export const metadata: Metadata = { title: "Recent entries" };
 
-export default async function TeamRecentPage() {
+export default async function TeamRecentPage({
+  searchParams
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const user = await requireUser();
+  const notice = readItemNotice((await searchParams) ?? {});
   const isManager = user.role === Role.MANAGEMENT;
   const items = await prisma.soldItem.findMany({
     where: isManager
@@ -38,6 +45,8 @@ export default async function TeamRecentPage() {
     take: 60
   });
 
+  const noticeInList = items.some((item) => item.id === notice?.position);
+
   return (
     <AppShell user={user}>
       <div className="mb-5">
@@ -54,18 +63,29 @@ export default async function TeamRecentPage() {
         </p>
       </div>
 
+      {notice && !noticeInList ? (
+        <div className="mb-4">
+          <ItemNotice key={notice.key} message={notice.message} />
+        </div>
+      ) : null}
+
       {items.length === 0 ? (
         <p className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
           No entries yet.
         </p>
       ) : (
         <ul className="space-y-2">
-          {items.map((item) => {
+          {items.flatMap((item, index) => {
             const canManage = canManageItem(user, item);
             const canEdit = canManage && (isManager || !item.isArchived);
             const canDelete = canDeleteItem(user, item);
 
-            return (
+            return [
+              notice?.position === item.id ? (
+                <li key={notice.key}>
+                  <ItemNotice message={notice.message} />
+                </li>
+              ) : null,
               <li
                 key={item.id}
                 className={`rounded-md border border-border p-3 shadow-sm ${
@@ -148,6 +168,14 @@ export default async function TeamRecentPage() {
                         <form action={deleteSoldItemAction}>
                           <input type="hidden" name="itemId" value={item.id} />
                           <input type="hidden" name="next" value="/team/recent" />
+                          <input
+                            type="hidden"
+                            name="noticeAt"
+                            value={
+                              (items[index + 1] ?? items[index - 1])
+                                ?.id ?? ""
+                            }
+                          />
                           <ConfirmButton
                             type="submit"
                             variant="ghost"
@@ -165,7 +193,7 @@ export default async function TeamRecentPage() {
                   ) : null}
                 </div>
               </li>
-            );
+            ];
           })}
         </ul>
       )}

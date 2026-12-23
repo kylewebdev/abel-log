@@ -154,7 +154,7 @@ export default async function EditItemPage({
             <form action={archiveSoldItemAction}>
               <input type="hidden" name="itemId" value={item.id} />
               <input type="hidden" name="next" value={next} />
-              <Button type="submit" variant="outline" className="text-destructive">
+              <Button type="submit" variant="outline">
                 <Archive aria-hidden="true" />
                 Archive item
               </Button>
@@ -175,7 +175,8 @@ export default async function EditItemPage({
               <input type="hidden" name="next" value={`/sales/${item.estateSaleId}`} />
               <ConfirmButton
                 type="submit"
-                variant="destructive"
+                variant="outline"
+                className="border-2 border-destructive px-3.5 text-destructive"
                 confirmMessage={`Permanently delete "${itemLabel(item)}"? This cannot be undone.`}
               >
                 <Trash2 aria-hidden="true" />

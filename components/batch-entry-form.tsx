@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Plus, Save, Trash2 } from "lucide-react";
 import { batchRowStatus, type BatchRow } from "@/lib/batch-rows";
 import { createBatchItemsAction } from "@/lib/actions";
@@ -45,6 +45,20 @@ export function BatchEntryForm({
       setRows(saved.map((row) => ({ ...blankRow(), ...row })))
   });
 
+  const listRef = useRef<HTMLDivElement>(null);
+  const focusRowIndex = useRef<number | null>(null);
+
+  // Deleting a row removes the focused button. Move focus to the button of the
+  // row that took its place so keyboard users keep their spot.
+  useEffect(() => {
+    if (focusRowIndex.current !== null) {
+      listRef.current
+        ?.querySelectorAll<HTMLButtonElement>("[data-remove-row]")
+        [focusRowIndex.current]?.focus();
+      focusRowIndex.current = null;
+    }
+  }, [rows]);
+
   const { filledCount, partialCount, invalidPriceCount, invalidQuantityCount } = useMemo(
     () =>
       rows.reduce(
@@ -73,6 +87,8 @@ export function BatchEntryForm({
   }
 
   function removeRow(id: number) {
+    const index = rows.findIndex((row) => row.id === id);
+    focusRowIndex.current = Math.max(0, Math.min(index, rows.length - 2));
     setRows((current) =>
       current.length === 1
         ? current.map((row) =>
@@ -118,7 +134,7 @@ export function BatchEntryForm({
         </p>
       ) : null}
 
-      <div className="space-y-3">
+      <div ref={listRef} className="space-y-3">
         {rows.map((row, index) => {
           const hasDescription = Boolean(row.description.trim());
           const hasPrice = Boolean(row.price.trim());
@@ -160,6 +176,7 @@ export function BatchEntryForm({
                   variant="outline"
                   size="sm"
                   onClick={() => removeRow(row.id)}
+                  data-remove-row
                   aria-label={`${rows.length === 1 ? "Clear" : "Delete"} row for item ${index + 1}`}
                   className="shrink-0 text-destructive hover:text-destructive"
                 >

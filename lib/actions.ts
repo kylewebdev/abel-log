@@ -38,6 +38,7 @@ import {
   saleListArchiveResultPath,
   shouldIncludeArchivedSales
 } from "@/lib/sale-list";
+import { itemNoticePath } from "@/lib/item-notice";
 import { deleteEstateSaleRecords } from "@/lib/estate-sale-deletion";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { newPasswordProblem } from "@/lib/password-rules";
@@ -864,7 +865,7 @@ export async function updateSoldItemAction(
   revalidatePath("/team/recent");
 
   const next = optionalString(formData.get("next")) ?? `/sales/${before.estateSaleId}`;
-  redirect(next);
+  redirect(itemNoticePath(next, { kind: "itemUpdated", itemId, position: itemId }));
 }
 
 export async function archiveSoldItemAction(formData: FormData) {
@@ -912,7 +913,7 @@ export async function archiveSoldItemAction(formData: FormData) {
   revalidatePath(`/sales/${before.estateSaleId}`);
   revalidatePath(`/sales/${before.estateSaleId}/report`);
   revalidatePath("/team/recent");
-  redirect(next);
+  redirect(itemNoticePath(next, { kind: "itemArchived", itemId, position: itemId }));
 }
 
 export async function restoreSoldItemAction(formData: FormData) {
@@ -950,7 +951,7 @@ export async function restoreSoldItemAction(formData: FormData) {
   revalidatePath(`/sales/${before.estateSaleId}`);
   revalidatePath(`/sales/${before.estateSaleId}/report`);
   revalidatePath("/team/recent");
-  redirect(next);
+  redirect(itemNoticePath(next, { kind: "itemRestored", itemId, position: itemId }));
 }
 
 export async function deleteSoldItemAction(formData: FormData) {
@@ -989,7 +990,13 @@ export async function deleteSoldItemAction(formData: FormData) {
   revalidatePath(`/sales/${before.estateSaleId}`);
   revalidatePath(`/sales/${before.estateSaleId}/report`);
   revalidatePath("/team/recent");
-  redirect(next);
+  redirect(
+    itemNoticePath(next, {
+      kind: "itemDeleted",
+      itemId,
+      position: formId(formData.get("noticeAt"))
+    })
+  );
 }
 
 export async function quickArchiveOwnItemAction(formData: FormData) {

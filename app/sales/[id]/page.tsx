@@ -52,10 +52,12 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ItemNotice } from "@/components/item-notice";
 import { ReportGroupBadge } from "@/components/report-group-badge";
 import { REPORT_GROUP_COLORS } from "@/lib/report-groups";
 import { ActionForm, FieldError } from "@/components/action-form";
 import { ErrorMessage } from "@/components/error-message";
+import { readItemNotice } from "@/lib/item-notice";
 import { cn } from "@/lib/utils";
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -131,6 +133,8 @@ export default async function SaleDetailPage({
   const archivedItems = sale.soldItems.filter((item) => item.isArchived);
   const activeView =
     mayEditSale && paramsValue.view === "details" ? "details" : "entries";
+  const notice = readItemNotice(paramsValue);
+  const noticeInList = sale.soldItems.some((item) => item.id === notice?.position);
   const entriesHref = `/sales/${sale.id}`;
   const detailsHref = `/sales/${sale.id}?view=details`;
 
@@ -165,6 +169,11 @@ export default async function SaleDetailPage({
       </div>
 
       <StatusMessage params={paramsValue} />
+      {notice && !noticeInList ? (
+        <div className="mb-4">
+          <ItemNotice key={notice.key} message={notice.message} />
+        </div>
+      ) : null}
 
       {paramsValue.error === "permission" ? (
         <ErrorMessage>
@@ -553,7 +562,7 @@ export default async function SaleDetailPage({
                 </div>
               ) : (
                 <ul className="space-y-2">
-                  {sale.soldItems.map((item) => {
+                  {sale.soldItems.flatMap((item, index) => {
                     const ownedItem = {
                       submittedTeamId: item.submittedTeamId,
                       estateSale: sale
@@ -561,7 +570,12 @@ export default async function SaleDetailPage({
                     const canEdit = canManageItem(user, ownedItem);
                     const canDelete = canDeleteItem(user, ownedItem);
                     const canEditActive = canEdit && (isManager || !item.isArchived);
-                    return (
+                    return [
+                      notice?.position === item.id ? (
+                        <li key={notice.key}>
+                          <ItemNotice message={notice.message} />
+                        </li>
+                      ) : null,
                       <li
                         key={item.id}
                         className={`rounded-md border border-border p-3 shadow-sm ${
@@ -665,6 +679,14 @@ export default async function SaleDetailPage({
                                     name="next"
                                     value={`/sales/${sale.id}`}
                                   />
+                                  <input
+                                    type="hidden"
+                                    name="noticeAt"
+                                    value={
+                                      (sale.soldItems[index + 1] ?? sale.soldItems[index - 1])
+                                        ?.id ?? ""
+                                    }
+                                  />
                                   <ConfirmButton
                                     type="submit"
                                     variant="ghost"
@@ -682,7 +704,7 @@ export default async function SaleDetailPage({
                           ) : null}
                         </div>
                       </li>
-                    );
+                    ];
                   })}
                 </ul>
               )}
