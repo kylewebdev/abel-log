@@ -3,25 +3,18 @@ import { ClipboardList, LogIn } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { loginAction } from "@/lib/actions";
+import { ActionForm, FieldError } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ErrorMessage } from "@/components/error-message";
 import { Label } from "@/components/ui/label";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default async function LoginPage({
-  searchParams
-}: {
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function LoginPage() {
   const user = await getCurrentUser();
   if (user) {
     redirect("/sales");
   }
-
-  const params = (await searchParams) ?? {};
-  const error = params.error;
 
   return (
     <main className="ledger-grid flex min-h-screen flex-col items-center justify-center bg-background px-5 py-10">
@@ -39,13 +32,8 @@ export default async function LoginPage({
         </div>
 
         <div className="rounded-lg border border-border bg-card p-5 shadow-panel">
-          {error ? (
-            <ErrorMessage id="login-error">
-              Enter a valid username and password.
-            </ErrorMessage>
-          ) : null}
-
-          <form action={loginAction} className="space-y-4">
+          <ActionForm action={loginAction} className="space-y-4">
+            <FieldError name="password" />
             <div className="space-y-1.5">
               <Label htmlFor="username">Username</Label>
               <Input
@@ -55,7 +43,7 @@ export default async function LoginPage({
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
-                aria-describedby={error ? "login-error" : undefined}
+                aria-describedby="password-error"
                 required
               />
             </div>
@@ -67,7 +55,7 @@ export default async function LoginPage({
                 type="password"
                 placeholder="••••••••"
                 autoComplete="current-password"
-                aria-describedby={error ? "login-error" : undefined}
+                aria-describedby="password-error"
                 required
               />
             </div>
@@ -75,7 +63,7 @@ export default async function LoginPage({
               <LogIn aria-hidden="true" />
               Log in
             </Button>
-          </form>
+          </ActionForm>
         </div>
       </div>
     </main>
