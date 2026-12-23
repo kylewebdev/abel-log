@@ -61,7 +61,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-md border border-border bg-card p-3 text-center shadow-sm">
       <div className="price text-2xl font-bold leading-none">{value}</div>
-      <div className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+      <div className="mt-1 text-xs font-bold uppercase tracking-[0.06em] text-muted-foreground">
         {label}
       </div>
     </div>
@@ -209,7 +209,7 @@ export default async function SaleDetailPage({
           href={entriesHref}
           aria-current={activeView === "entries" ? "page" : undefined}
           className={cn(
-            "focus-ring rounded-md px-3 py-2 text-center text-sm font-bold transition-colors",
+            "focus-ring flex min-h-11 items-center justify-center rounded-md px-3 py-2 text-center text-sm font-bold transition-colors",
             activeView === "entries"
               ? "bg-primary text-primary-foreground shadow-sm"
               : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
@@ -222,7 +222,7 @@ export default async function SaleDetailPage({
             href={detailsHref}
             aria-current={activeView === "details" ? "page" : undefined}
             className={cn(
-              "focus-ring rounded-md px-3 py-2 text-center text-sm font-bold transition-colors",
+              "focus-ring flex min-h-11 items-center justify-center rounded-md px-3 py-2 text-center text-sm font-bold transition-colors",
               activeView === "details"
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
@@ -363,10 +363,7 @@ export default async function SaleDetailPage({
                       >
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <ReportGroupBadge
-                              group={group}
-                              className={group.isActive ? undefined : "opacity-65"}
-                            />
+                            <ReportGroupBadge group={group} />
                             {!group.isActive ? (
                               <Badge variant="muted">Paused</Badge>
                             ) : null}

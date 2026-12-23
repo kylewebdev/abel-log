@@ -33,7 +33,7 @@ export function AppShell({
       >
         Skip to main content
       </a>
-      <header className="pt-safe sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur-md print:hidden">
+      <header className="pt-safe sticky top-0 z-40 border-b border-border bg-background backdrop-blur-md print:hidden">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:px-6">
           <AppNav role={user.role} />
 
@@ -41,7 +41,7 @@ export function AppShell({
             <Link
               href="/account"
               title="Account settings"
-              className="focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 transition-colors hover:bg-muted/70"
+              className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 transition-colors hover:bg-muted/70"
             >
               <span
                 className={cn(

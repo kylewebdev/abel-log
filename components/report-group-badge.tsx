@@ -19,7 +19,7 @@ export function ReportGroupBadge({
     return showUnassigned ? (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-md border border-dashed border-border bg-muted px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-[0.05em] text-muted-foreground",
+          "inline-flex items-center gap-1.5 rounded-md border border-dashed border-border bg-muted px-2 py-0.5 text-[0.8125rem] print:text-[0.68rem] font-bold uppercase tracking-[0.05em] text-muted-foreground",
           className
         )}
       >
@@ -34,7 +34,7 @@ export function ReportGroupBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-[0.05em]",
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[0.8125rem] print:text-[0.68rem] font-bold uppercase tracking-[0.05em]",
         color.badgeClass,
         className
       )}
