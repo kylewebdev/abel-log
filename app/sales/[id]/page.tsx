@@ -34,7 +34,7 @@ import {
   canEditSale,
   canManageItem
 } from "@/lib/permissions";
-import { centsToDollars, centsToInput, itemLabel, itemTotalCents, saleTitle, shortDate } from "@/lib/format";
+import { centsToDollars, centsToInput, itemLabel, itemTotalCents, saleTitle, shortDate, shortPacificDate } from "@/lib/format";
 import { AppShell } from "@/components/app-shell";
 import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ReportGroupBadge } from "@/components/report-group-badge";
 import { REPORT_GROUP_COLORS } from "@/lib/report-groups";
+import { ActionForm, FieldError } from "@/components/action-form";
 import { ErrorMessage } from "@/components/error-message";
 import { cn } from "@/lib/utils";
 
@@ -243,7 +244,7 @@ export default async function SaleDetailPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form
+              <ActionForm
                 action={updateEstateSaleAction}
                 className="grid grid-cols-1 gap-4 sm:grid-cols-2"
               >
@@ -294,7 +295,9 @@ export default async function SaleDetailPage({
                     inputMode="decimal"
                     className="price"
                     defaultValue={centsToInput(sale.reportThresholdCents)}
+                    aria-describedby="reportThreshold-error"
                   />
+                  <FieldError name="reportThreshold" />
                 </div>
                 {isManager ? (
                   <>
@@ -334,7 +337,7 @@ export default async function SaleDetailPage({
                     Save sale details
                   </Button>
                 </div>
-              </form>
+              </ActionForm>
             </CardContent>
           </Card>
 
@@ -574,7 +577,7 @@ export default async function SaleDetailPage({
                               {itemLabel(item)}
                             </div>
                             <div className="mt-0.5 text-xs text-muted-foreground">
-                              Added {shortDate(item.createdAt)}
+                              Added {shortPacificDate(item.createdAt)}
                             </div>
                             <ReportGroupBadge
                               group={item.reportGroup}

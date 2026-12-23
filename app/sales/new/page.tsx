@@ -4,24 +4,19 @@ import { Role } from "@prisma/client";
 import { createEstateSaleAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { ActionForm, FieldError } from "@/components/action-form";
 import { AppShell } from "@/components/app-shell";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
-import { ErrorMessage } from "@/components/error-message";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 
 export const metadata: Metadata = { title: "New sale" };
 
-export default async function NewSalePage({
-  searchParams
-}: {
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function NewSalePage() {
   const user = await requireUser();
-  const params = (await searchParams) ?? {};
   const teams = await prisma.team.findMany({
     where: { isActive: true },
     orderBy: { name: "asc" }
@@ -43,25 +38,7 @@ export default async function NewSalePage({
           New estate sale
         </h1>
 
-        {params.error === "address" ? (
-          <ErrorMessage className="mb-0 mt-4">
-            An address is required to create a sale.
-          </ErrorMessage>
-        ) : null}
-        {params.error === "team" ? (
-          <ErrorMessage className="mb-0 mt-4">
-            {isManager
-              ? "Choose an active team to create a sale."
-              : "This team account is not assigned to an active team."}
-          </ErrorMessage>
-        ) : null}
-        {params.error === "date" ? (
-          <ErrorMessage className="mb-0 mt-4">
-            A valid start date is required to create a sale.
-          </ErrorMessage>
-        ) : null}
-
-        <form action={createEstateSaleAction} className="mt-5">
+        <ActionForm action={createEstateSaleAction} className="mt-5">
           <div className="space-y-1.5">
             <Label htmlFor="address">Address</Label>
             <div className="relative">
@@ -75,7 +52,7 @@ export default async function NewSalePage({
                 placeholder="123 Main St, Sacramento, CA"
                 autoComplete="street-address"
                 className="h-14 pl-11 text-base font-medium"
-                aria-describedby="address-help"
+                aria-describedby="address-help address-error"
                 required
                 autoFocus
               />
@@ -83,11 +60,19 @@ export default async function NewSalePage({
             <p id="address-help" className="text-xs text-muted-foreground">
               Status defaults to Active · report threshold defaults to $25.
             </p>
+            <FieldError name="address" />
           </div>
 
           <div className="mt-4 space-y-1.5">
             <Label htmlFor="startDate">Start date (required)</Label>
-            <Input id="startDate" name="startDate" type="date" required />
+            <Input
+              id="startDate"
+              name="startDate"
+              type="date"
+              required
+              aria-describedby="startDate-error"
+            />
+            <FieldError name="startDate" />
           </div>
 
           {isManager ? (
@@ -103,6 +88,7 @@ export default async function NewSalePage({
               </Select>
             </div>
           ) : null}
+          <FieldError name="assignedTeamId" />
 
           <details className="mt-4 rounded-md border border-border bg-muted/30">
             <summary className="focus-ring cursor-pointer rounded-md p-3.5 text-sm font-bold">
@@ -133,7 +119,9 @@ export default async function NewSalePage({
                   inputMode="decimal"
                   defaultValue="25.00"
                   className="price"
+                  aria-describedby="reportThreshold-error"
                 />
+                <FieldError name="reportThreshold" />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="notes">Notes</Label>
@@ -154,7 +142,7 @@ export default async function NewSalePage({
               </SubmitButton>
             </div>
           </div>
-        </form>
+        </ActionForm>
       </div>
     </AppShell>
   );

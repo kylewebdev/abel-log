@@ -10,7 +10,7 @@ import {
   restoreSoldItemAction
 } from "@/lib/actions";
 import { canDeleteItem, canManageItem } from "@/lib/permissions";
-import { centsToDollars, itemLabel, itemTotalCents, saleTitle, shortDate } from "@/lib/format";
+import { centsToDollars, itemLabel, itemTotalCents, saleTitle, shortPacificDate } from "@/lib/format";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -86,7 +86,7 @@ export default async function TeamRecentPage() {
                       {saleTitle(item.estateSale)}
                     </Link>
                     <div className="text-xs text-muted-foreground">
-                      Added {shortDate(item.createdAt)}
+                      Added {shortPacificDate(item.createdAt)}
                     </div>
                     {item.reportGroup ? (
                       <ReportGroupBadge group={item.reportGroup} className="mt-1" />

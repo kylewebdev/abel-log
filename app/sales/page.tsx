@@ -20,7 +20,7 @@ import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { centsToDollars, saleDateRange, saleTitle } from "@/lib/format";
+import { centsToDollars, pacificToday, saleDateRange, saleTitle } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { archiveEstateSaleAction } from "@/lib/actions";
 import { ErrorMessage } from "@/components/error-message";
@@ -65,12 +65,6 @@ type SaleTiming =
 const UNDATED_SORT_VALUE = Number.MAX_SAFE_INTEGER;
 const MISSING_PAST_SORT_VALUE = Number.MIN_SAFE_INTEGER;
 
-function startOfLocalDay(value = new Date()) {
-  const date = new Date(value);
-  date.setHours(0, 0, 0, 0);
-  return date;
-}
-
 function compareNumbers(a: number, b: number) {
   if (a < b) {
     return -1;
@@ -87,7 +81,7 @@ function dateSortValue(
   value: Date | null | undefined,
   fallback = UNDATED_SORT_VALUE
 ) {
-  return value ? startOfLocalDay(value).getTime() : fallback;
+  return value ? new Date(value).setUTCHours(0, 0, 0, 0) : fallback;
 }
 
 function hasEndDatePassed(sale: ListedSale, today: Date) {
@@ -357,7 +351,7 @@ export default async function SalesPage({
     params[INCLUDE_ARCHIVED_SALES_PARAM]
   );
   const sales = await getListedSales(user, includeArchived);
-  const today = startOfLocalDay();
+  const today = pacificToday();
   const currentSales = sales
     .filter(
       (sale) =>
