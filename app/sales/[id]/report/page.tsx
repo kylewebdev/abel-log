@@ -113,6 +113,9 @@ export default async function SaleReportPage({
         ? `${selectedGroup.name} items`
         : "All report groups";
 
+  // A sale without groups has nothing to choose between on the client's copy.
+  const showReportGroup = sale.reportGroups.length > 0 || groupFilter !== "all";
+
   return (
     <AppShell user={user} focus>
       <h1 className="sr-only print:hidden">Report for {saleTitle(sale)}</h1>
@@ -120,6 +123,14 @@ export default async function SaleReportPage({
 
       {/* Client-facing letterhead — shown only in print / PDF exports. */}
       <div className="mb-4 hidden print:block">
+        <div className="mb-4">
+          <p className="font-display text-base font-bold">
+            Attic to Basement Estate Liquidators
+          </p>
+          <p className="text-sm text-muted-foreground">
+            (916) 521-1077 · attictobasement.com
+          </p>
+        </div>
         <p className="stamp text-[0.7rem] text-muted-foreground">
           {includeUnderThreshold
             ? "all sold item totals"
@@ -129,7 +140,6 @@ export default async function SaleReportPage({
           {saleTitle(sale)}
         </h1>
         <div className="mt-1 space-y-0.5 text-sm text-muted-foreground">
-          <div>{sale.addressRaw}</div>
           {sale.clientName ? <div>Client: {sale.clientName}</div> : null}
           {sale.startDate || sale.endDate ? (
             <div>
@@ -137,7 +147,7 @@ export default async function SaleReportPage({
             </div>
           ) : null}
           <div>Generated {generatedOn}</div>
-          <div>Report group: {reportGroupLabel}</div>
+          {showReportGroup ? <div>Report group: {reportGroupLabel}</div> : null}
         </div>
         <div className="perforated mt-3" />
       </div>
@@ -152,7 +162,7 @@ export default async function SaleReportPage({
             <p className="price text-4xl font-bold leading-none tracking-tight sm:text-5xl">
               {centsToDollars(totalCents)}
             </p>
-            <div className="mt-2">
+            <div className={showReportGroup ? "mt-2" : "mt-2 print:hidden"}>
               {groupFilter === "unassigned" ? (
                 <ReportGroupBadge group={null} showUnassigned />
               ) : selectedGroup ? (
@@ -287,10 +297,10 @@ export default async function SaleReportPage({
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="truncate font-medium">
+                    <span className="min-w-0 break-words font-medium">
                       {itemLabel(item)}
                     </span>
-                    {item.isArchived ? <Badge variant="muted">Archived</Badge> : null}
+                    {item.isArchived ? <Badge variant="muted" className="shrink-0">Archived</Badge> : null}
                   </div>
                   {item.quantity > 1 ? (
                     <div className="text-xs text-muted-foreground">
