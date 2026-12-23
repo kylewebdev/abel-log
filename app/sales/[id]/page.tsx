@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -52,9 +53,11 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ItemNotice } from "@/components/item-notice";
 import { ReportGroupBadge } from "@/components/report-group-badge";
 import { REPORT_GROUP_COLORS } from "@/lib/report-groups";
 import { ErrorMessage } from "@/components/error-message";
+import { readItemNotice } from "@/lib/item-notice";
 import { cn } from "@/lib/utils";
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -130,6 +133,8 @@ export default async function SaleDetailPage({
   const archivedItems = sale.soldItems.filter((item) => item.isArchived);
   const activeView =
     mayEditSale && paramsValue.view === "details" ? "details" : "entries";
+  const notice = readItemNotice(paramsValue);
+  const noticeInList = sale.soldItems.some((item) => item.id === notice?.position);
   const entriesHref = `/sales/${sale.id}`;
   const detailsHref = `/sales/${sale.id}?view=details`;
 
@@ -164,6 +169,11 @@ export default async function SaleDetailPage({
       </div>
 
       <StatusMessage params={paramsValue} />
+      {notice && !noticeInList ? (
+        <div className="mb-4">
+          <ItemNotice key={notice.key} message={notice.message} />
+        </div>
+      ) : null}
 
       {paramsValue.error === "permission" ? (
         <ErrorMessage>
@@ -553,7 +563,7 @@ export default async function SaleDetailPage({
                 </div>
               ) : (
                 <ul className="space-y-2">
-                  {sale.soldItems.map((item) => {
+                  {sale.soldItems.map((item, index) => {
                     const ownedItem = {
                       submittedTeamId: item.submittedTeamId,
                       estateSale: sale
@@ -562,126 +572,137 @@ export default async function SaleDetailPage({
                     const canDelete = canDeleteItem(user, ownedItem);
                     const canEditActive = canEdit && (isManager || !item.isArchived);
                     return (
-                      <li
-                        key={item.id}
-                        className={`rounded-md border border-border p-3 shadow-sm ${
-                          item.isArchived ? "text-muted-foreground" : "bg-card"
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="font-semibold leading-snug">
-                              {itemLabel(item)}
+                      <Fragment key={item.id}>
+                        {notice?.position === item.id ? (
+                          <li>
+                            <ItemNotice key={notice.key} message={notice.message} />
+                          </li>
+                        ) : null}
+                        <li
+                          className={`rounded-md border border-border p-3 shadow-sm ${
+                            item.isArchived ? "text-muted-foreground" : "bg-card"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="font-semibold leading-snug">
+                                {itemLabel(item)}
+                              </div>
+                              <div className="mt-0.5 text-xs text-muted-foreground">
+                                Added {shortDate(item.createdAt)}
+                              </div>
+                              <ReportGroupBadge
+                                group={item.reportGroup}
+                                showUnassigned={sale.reportGroups.length > 0}
+                                className="mt-1.5"
+                              />
                             </div>
-                            <div className="mt-0.5 text-xs text-muted-foreground">
-                              Added {shortDate(item.createdAt)}
+                            <div className="price shrink-0 text-lg font-bold">
+                              {centsToDollars(itemTotalCents(item))}
                             </div>
-                            <ReportGroupBadge
-                              group={item.reportGroup}
-                              showUnassigned={sale.reportGroups.length > 0}
-                              className="mt-1.5"
-                            />
                           </div>
-                          <div className="price shrink-0 text-lg font-bold">
-                            {centsToDollars(itemTotalCents(item))}
-                          </div>
-                        </div>
 
-                        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {item.isArchived ? (
-                              <Badge variant="muted">Archived</Badge>
+                          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {item.isArchived ? (
+                                <Badge variant="muted">Archived</Badge>
+                              ) : null}
+                            </div>
+
+                            {canEdit ? (
+                              <div className="ml-auto flex items-center gap-1.5">
+                                {canEditActive ? (
+                                  <Button asChild variant="outline" size="sm">
+                                    <Link
+                                      href={`/items/${item.id}/edit`}
+                                      aria-label={`Edit ${itemLabel(item)}`}
+                                    >
+                                      <Edit3 aria-hidden="true" />
+                                      Edit
+                                    </Link>
+                                  </Button>
+                                ) : null}
+                                {canEdit && !item.isArchived ? (
+                                  <form action={archiveSoldItemAction}>
+                                    <input
+                                      type="hidden"
+                                      name="itemId"
+                                      value={item.id}
+                                    />
+                                    <input
+                                      type="hidden"
+                                      name="next"
+                                      value={`/sales/${sale.id}`}
+                                    />
+                                    <Button
+                                      type="submit"
+                                      variant="ghost"
+                                      size="sm"
+                                      aria-label={`Archive ${itemLabel(item)}`}
+                                    >
+                                      <Archive aria-hidden="true" />
+                                      Archive
+                                    </Button>
+                                  </form>
+                                ) : null}
+                                {isManager && item.isArchived ? (
+                                  <form action={restoreSoldItemAction}>
+                                    <input
+                                      type="hidden"
+                                      name="itemId"
+                                      value={item.id}
+                                    />
+                                    <input
+                                      type="hidden"
+                                      name="next"
+                                      value={`/sales/${sale.id}`}
+                                    />
+                                    <Button
+                                      type="submit"
+                                      variant="ghost"
+                                      size="sm"
+                                      aria-label={`Restore ${itemLabel(item)}`}
+                                    >
+                                      <RotateCcw aria-hidden="true" />
+                                      Restore
+                                    </Button>
+                                  </form>
+                                ) : null}
+                                {canDelete ? (
+                                  <form action={deleteSoldItemAction}>
+                                    <input
+                                      type="hidden"
+                                      name="itemId"
+                                      value={item.id}
+                                    />
+                                    <input
+                                      type="hidden"
+                                      name="next"
+                                      value={`/sales/${sale.id}`}
+                                    />
+                                    <input
+                                      type="hidden"
+                                      name="noticeAt"
+                                      value={(sale.soldItems[index + 1] ?? sale.soldItems[index - 1])?.id ?? ""}
+                                    />
+                                    <ConfirmButton
+                                      type="submit"
+                                      variant="ghost"
+                                      size="sm"
+                                      className="text-destructive hover:text-destructive"
+                                      aria-label={`Delete ${itemLabel(item)}`}
+                                      confirmMessage={`Permanently delete "${itemLabel(item)}"? This cannot be undone.`}
+                                    >
+                                      <Trash2 aria-hidden="true" />
+                                      Delete
+                                    </ConfirmButton>
+                                  </form>
+                                ) : null}
+                              </div>
                             ) : null}
                           </div>
-
-                          {canEdit ? (
-                            <div className="ml-auto flex items-center gap-1.5">
-                              {canEditActive ? (
-                                <Button asChild variant="outline" size="sm">
-                                  <Link
-                                    href={`/items/${item.id}/edit`}
-                                    aria-label={`Edit ${itemLabel(item)}`}
-                                  >
-                                    <Edit3 aria-hidden="true" />
-                                    Edit
-                                  </Link>
-                                </Button>
-                              ) : null}
-                              {canEdit && !item.isArchived ? (
-                                <form action={archiveSoldItemAction}>
-                                  <input
-                                    type="hidden"
-                                    name="itemId"
-                                    value={item.id}
-                                  />
-                                  <input
-                                    type="hidden"
-                                    name="next"
-                                    value={`/sales/${sale.id}`}
-                                  />
-                                  <Button
-                                    type="submit"
-                                    variant="ghost"
-                                    size="sm"
-                                    aria-label={`Archive ${itemLabel(item)}`}
-                                  >
-                                    <Archive aria-hidden="true" />
-                                    Archive
-                                  </Button>
-                                </form>
-                              ) : null}
-                              {isManager && item.isArchived ? (
-                                <form action={restoreSoldItemAction}>
-                                  <input
-                                    type="hidden"
-                                    name="itemId"
-                                    value={item.id}
-                                  />
-                                  <input
-                                    type="hidden"
-                                    name="next"
-                                    value={`/sales/${sale.id}`}
-                                  />
-                                  <Button
-                                    type="submit"
-                                    variant="ghost"
-                                    size="sm"
-                                    aria-label={`Restore ${itemLabel(item)}`}
-                                  >
-                                    <RotateCcw aria-hidden="true" />
-                                    Restore
-                                  </Button>
-                                </form>
-                              ) : null}
-                              {canDelete ? (
-                                <form action={deleteSoldItemAction}>
-                                  <input
-                                    type="hidden"
-                                    name="itemId"
-                                    value={item.id}
-                                  />
-                                  <input
-                                    type="hidden"
-                                    name="next"
-                                    value={`/sales/${sale.id}`}
-                                  />
-                                  <ConfirmButton
-                                    type="submit"
-                                    variant="ghost"
-                                    size="sm"
-                                    className="text-destructive hover:text-destructive"
-                                    aria-label={`Delete ${itemLabel(item)}`}
-                                    confirmMessage={`Permanently delete "${itemLabel(item)}"? This cannot be undone.`}
-                                  >
-                                    <Trash2 aria-hidden="true" />
-                                    Delete
-                                  </ConfirmButton>
-                                </form>
-                              ) : null}
-                            </div>
-                          ) : null}
-                        </div>
-                      </li>
+                        </li>
+                      </Fragment>
                     );
                   })}
                 </ul>
