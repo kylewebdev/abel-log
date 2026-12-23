@@ -190,8 +190,8 @@ function SaleCard({
       />
 
       <div className="p-4 pb-3">
-        <div className="mb-2.5 flex items-start justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="mb-2.5 flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-1 basis-[min-content] flex-wrap items-center gap-1.5">
             <Badge variant={timingBadgeVariant}>{timing}</Badge>
             <Badge variant="outline">{sale.assignedTeam?.name ?? "Unassigned"}</Badge>
           </div>
@@ -252,12 +252,12 @@ function SaleCard({
 
       <div
         className={cn(
-          "relative z-10 grid grid-cols-2 gap-2 border-t border-border bg-muted/30 p-3",
+          "fit-row relative z-10 gap-2 border-t border-border bg-muted/30 p-3",
           isEnded && "bg-muted/15"
         )}
       >
         {isEnded ? (
-          <Button asChild size="lg" variant="accent" className="col-span-2">
+          <Button asChild size="lg" variant="accent" className="fit-full">
             <Link
               href={`/sales/${sale.id}/report`}
               aria-label={`Report for ${saleTitle(sale)}`}
@@ -267,7 +267,7 @@ function SaleCard({
             </Link>
           </Button>
         ) : (
-          <Button asChild size="lg" variant="accent" className="col-span-2">
+          <Button asChild size="lg" variant="accent" className="fit-full">
             <Link
               href={`/sales/${sale.id}/quick-entry`}
               aria-label={`Add items to ${saleTitle(sale)}`}
@@ -324,7 +324,7 @@ function SaleGrid({
   includeArchived: boolean;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {sales.map((sale) => (
         <SaleCard
           key={sale.id}
@@ -381,8 +381,8 @@ export default async function SalesPage({
         </ErrorMessage>
       ) : null}
 
-      <div className="mb-5 flex items-end justify-between gap-3">
-        <div>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex-1 basis-[min-content]">
           <p className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
             Estate sales
           </p>

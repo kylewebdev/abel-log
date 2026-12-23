@@ -178,8 +178,8 @@ export default async function SaleDetailPage({
       ) : null}
 
       {/* Primary actions — the reason a team opens this screen. */}
-      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Button asChild size="lg" variant="accent" className="col-span-2 sm:col-span-1">
+      <div className="fit-row mb-5 gap-2 sm:grid sm:grid-cols-4">
+        <Button asChild size="lg" variant="accent" className="fit-full">
           <Link href={`/sales/${sale.id}/quick-entry`}>
             <NotebookPen aria-hidden="true" />
             Add item
@@ -246,7 +246,7 @@ export default async function SaleDetailPage({
             <CardContent>
               <ActionForm
                 action={updateEstateSaleAction}
-                className="grid gap-4 sm:grid-cols-2"
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2"
               >
                 <input type="hidden" name="saleId" value={sale.id} />
                 <div className="space-y-1.5">
@@ -375,10 +375,10 @@ export default async function SaleDetailPage({
                             {group._count.soldItems} tagged entr{group._count.soldItems === 1 ? "y" : "ies"}
                           </span>
                         </div>
-                        <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
                           <form
                             action={updateReportGroupAction}
-                            className="flex min-w-0 gap-2"
+                            className="flex min-w-0 flex-wrap gap-2"
                           >
                             <input
                               type="hidden"
@@ -391,7 +391,7 @@ export default async function SaleDetailPage({
                               aria-label={`${group.name} report group name`}
                               maxLength={40}
                               required
-                              className="min-w-0"
+                              className="w-0 min-w-[6rem] flex-1"
                             />
                             <Button
                               type="submit"
@@ -439,7 +439,7 @@ export default async function SaleDetailPage({
 
                 <form
                   action={createReportGroupAction}
-                  className="grid gap-3 rounded-lg border border-border bg-card p-3 sm:grid-cols-2"
+                  className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-card p-3 sm:grid-cols-2"
                 >
                   <input type="hidden" name="saleId" value={sale.id} />
                   <div className="space-y-1.5">
@@ -491,7 +491,7 @@ export default async function SaleDetailPage({
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <form action={archiveEstateSaleAction}>
                     <input type="hidden" name="saleId" value={sale.id} />
                     <Button type="submit" variant="outline" className="w-full">
@@ -535,9 +535,9 @@ export default async function SaleDetailPage({
           ) : null}
         </section>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px]">
           <section className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="fit-row gap-2">
               <Stat label="Active" value={activeItems.reduce((sum, item) => sum + item.quantity, 0)} />
               <Stat label="Archived" value={archivedItems.reduce((sum, item) => sum + item.quantity, 0)} />
             </div>
@@ -588,14 +588,14 @@ export default async function SaleDetailPage({
                         </div>
 
                         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5 empty:hidden">
                             {item.isArchived ? (
                               <Badge variant="muted">Archived</Badge>
                             ) : null}
                           </div>
 
                           {canEdit ? (
-                            <div className="ml-auto flex items-center gap-1.5">
+                            <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 max-[359px]:gap-x-0">
                               {canEditActive ? (
                                 <Button asChild variant="outline" size="sm">
                                   <Link

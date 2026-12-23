@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import { Role } from "@prisma/client";
 import { logoutAction } from "@/lib/actions";
 import { AppNav, MobileTabBar } from "@/components/app-nav";
+import { StickyBars } from "@/components/sticky-bars";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -33,19 +34,23 @@ export function AppShell({
       >
         Skip to main content
       </a>
-      <header className="pt-safe sticky top-0 z-40 border-b border-border bg-background backdrop-blur-md print:hidden">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:px-6">
+      <StickyBars />
+      <header
+        data-sticky-bar="top"
+        className="pt-safe sticky top-0 z-40 border-b border-border bg-background backdrop-blur-md print:hidden"
+      >
+        <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 md:px-6">
           <AppNav role={user.role} />
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex min-w-0 items-center gap-2">
             <Link
               href="/account"
               title="Account settings"
-              className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 transition-colors hover:bg-muted/70"
+              className="focus-ring inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 transition-colors hover:bg-muted/70"
             >
               <span
                 className={cn(
-                  "size-2 rounded-full",
+                  "size-2 shrink-0 rounded-full",
                   isManager ? "bg-accent" : "bg-success"
                 )}
                 aria-hidden="true"
@@ -56,7 +61,7 @@ export function AppShell({
               <span className="sr-only">account settings</span>
             </Link>
             <form action={logoutAction}>
-              <Button variant="ghost" size="icon" type="submit" title="Log out">
+              <Button variant="ghost" size="icon" type="submit" className="shrink-0" title="Log out">
                 <LogOut aria-hidden="true" />
                 <span className="sr-only">Log out</span>
               </Button>

@@ -105,7 +105,7 @@ export default async function QuickEntryPage({
         </div>
 
         {/* Sticky thumb-zone action bar — the repeated checkout action lives here. */}
-        <div className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
+        <div data-sticky-bar="bottom" className="pb-safe sticky bottom-0 -mx-4 mt-6 border-t border-border bg-card px-4 py-3 backdrop-blur-md md:-mx-6 md:px-6">
           <div className="mx-auto max-w-6xl space-y-2">
             <SubmitButton
               pendingLabel="Saving…"
@@ -118,7 +118,7 @@ export default async function QuickEntryPage({
               <Plus aria-hidden="true" />
               Save + add another
             </SubmitButton>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="fit-row gap-2">
               <SubmitButton name="intent" value="save" variant="outline" size="lg">
                 Save &amp; close
               </SubmitButton>

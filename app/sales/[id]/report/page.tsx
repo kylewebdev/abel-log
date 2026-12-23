@@ -159,7 +159,7 @@ export default async function SaleReportPage({
             <p className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
               Report total
             </p>
-            <p className="price text-4xl font-bold leading-none tracking-tight sm:text-5xl">
+            <p className="price text-[min(2.25rem,12vw)] [overflow-wrap:anywhere] font-bold leading-none tracking-tight sm:text-5xl">
               {centsToDollars(totalCents)}
             </p>
             <div className={showReportGroup ? "mt-2" : "mt-2 print:hidden"}>
