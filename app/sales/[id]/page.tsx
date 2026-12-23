@@ -34,7 +34,7 @@ import {
   canEditSale,
   canManageItem
 } from "@/lib/permissions";
-import { centsToDollars, centsToInput, itemLabel, itemTotalCents, saleTitle, shortDate } from "@/lib/format";
+import { centsToDollars, centsToInput, itemLabel, itemTotalCents, saleTitle, shortDate, shortPacificDate } from "@/lib/format";
 import { AppShell } from "@/components/app-shell";
 import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
@@ -574,7 +574,7 @@ export default async function SaleDetailPage({
                               {itemLabel(item)}
                             </div>
                             <div className="mt-0.5 text-xs text-muted-foreground">
-                              Added {shortDate(item.createdAt)}
+                              Added {shortPacificDate(item.createdAt)}
                             </div>
                             <ReportGroupBadge
                               group={item.reportGroup}
