@@ -287,10 +287,10 @@ export default async function SaleReportPage({
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="truncate font-medium">
+                    <span className="min-w-0 break-words font-medium">
                       {itemLabel(item)}
                     </span>
-                    {item.isArchived ? <Badge variant="muted">Archived</Badge> : null}
+                    {item.isArchived ? <Badge variant="muted" className="shrink-0">Archived</Badge> : null}
                   </div>
                   {item.quantity > 1 ? (
                     <div className="text-xs text-muted-foreground">
